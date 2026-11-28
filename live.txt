@@ -126,7 +126,7 @@ BesTV电影介绍,http://218.80.109.128:4022/rtp/233.18.204.116:5140
 百事通画面,http://218.80.109.128:4022/rtp/233.18.204.167:5140
 无信号,http://218.80.109.128:4022/rtp/233.18.204.216:5140
 无信号,http://218.80.109.128:4022/rtp/233.18.204.208:5140
-# AUTO_UPDATE_TIME: 2026-11-28 00:49:37
+# AUTO_UPDATE_TIME: 2026-11-28 12:45:05
 上海频道,#genre#
 上海新闻综合,http://8.138.7.223/tv/5gtv.php?id=36
 上海新闻综合,http://58.38.21.24:4022/udp/233.18.204.57:5140
@@ -902,44 +902,44 @@ IPTV15音乐现场,http://221.220.133.111:8012/rtp/239.3.1.70:4120
 睛彩羽毛球,http://221.220.133.111:8012/rtp/239.3.1.127:8001
 睛彩广场舞,http://221.220.133.111:8012/rtp/239.3.1.128:8001
 稳定源·阿里云服,#genre#
-CCTV-1 综合,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=801ae814a53940f76a3a7d4ec7c7a5&i=1
-CCTV-1 综合,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=801ae814a53940f76a3a7d4ec7c7a5&i=0
-CCTV-2 财经,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=b89982d0f986f6a360bf9833d4e1d5&i=0
-CCTV-2 财经,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=b89982d0f986f6a360bf9833d4e1d5&i=1
-CCTV-3 综艺,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=908481160e948062ca88b158e47a77&i=1
-CCTV-3 综艺,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=908481160e948062ca88b158e47a77&i=0
-CCTV-4 中文国际,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=817ff12f2f8f4e131fbe300359fd5f&i=0
-CCTV-4 中文国际,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=817ff12f2f8f4e131fbe300359fd5f&i=1
-CCTV-5 体育,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=d87b9825bab4f1c7331723022640e3&i=0
-CCTV-5 体育,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=d87b9825bab4f1c7331723022640e3&i=1
-CCTV-5+ 体育赛事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=91b2508e2a58a6a799de4bf2bf8291&i=0
-CCTV-5+ 体育赛事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=91b2508e2a58a6a799de4bf2bf8291&i=1
-CCTV-6 电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=d5c24672312ed2706a1e52c743349b&i=1
-CCTV-6 电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=d5c24672312ed2706a1e52c743349b&i=0
-CCTV-7 国防军事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=08213de43249f905decb33d113174a&i=0
-CCTV-7 国防军事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=08213de43249f905decb33d113174a&i=1
-CCTV-8 电视剧,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=20ac2d5668fb09b7e44836cfda3ee6&i=1
-CCTV-8 电视剧,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=20ac2d5668fb09b7e44836cfda3ee6&i=0
-CCTV-9 纪录,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6310a5abe14246bb5223b1b3c8d5e9&i=0
-CCTV-9 纪录,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6310a5abe14246bb5223b1b3c8d5e9&i=1
-CCTV-10 科教,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=d322d5f90a7469acc15e51a55628a4&i=1
-CCTV-10 科教,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=d322d5f90a7469acc15e51a55628a4&i=0
-CCTV-11 戏曲,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6ca283dab25bf7a17a14c3fe17dc9a&i=1
-CCTV-11 戏曲,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6ca283dab25bf7a17a14c3fe17dc9a&i=0
-CCTV-12 社会与法,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=773363f3da35c01311fbb0ab87b670&i=1
-CCTV-12 社会与法,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=773363f3da35c01311fbb0ab87b670&i=0
-CCTV-13 新闻,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=1ed8c665b88fabf36e61e1061ab616&i=0
-CCTV-13 新闻,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=1ed8c665b88fabf36e61e1061ab616&i=1
-CCTV-14 少儿,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=94abd25ebdb8a404ad2b82df0d750a&i=1
-CCTV-14 少儿,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=94abd25ebdb8a404ad2b82df0d750a&i=0
-CCTV-15 音乐,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0244341e07a874bbb739af02c34899&i=1
-CCTV-15 音乐,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0244341e07a874bbb739af02c34899&i=0
-CCTV-17 农业农村,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6e42e9e864afe9da26469866866959&i=0
-CCTV-17 农业农村,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6e42e9e864afe9da26469866866959&i=1
-CCTV16,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=b40ffc8cff706c1e1b20e1cc26cd64
-CHC影迷电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=9acb81eb23df3fc6a0fe668f17fec2
-CHC动作电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=f9b9d6d38957119646cec1140c5c00
-CHC家庭影院,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0b820eccf7e98c3252905b3673e04e
+CCTV-1 综合,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6c011aa094f44df802770b89c19834&i=0
+CCTV-1 综合,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6c011aa094f44df802770b89c19834&i=1
+CCTV-2 财经,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=bf27295a58f3102023081fefacd14e&i=0
+CCTV-2 财经,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=bf27295a58f3102023081fefacd14e&i=1
+CCTV-3 综艺,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=ae57ad72e54ad11523222dfbf71fae&i=0
+CCTV-3 综艺,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=ae57ad72e54ad11523222dfbf71fae&i=1
+CCTV-4 中文国际,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=9bf6c8e9f79812c57ba093a56cda55&i=0
+CCTV-4 中文国际,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=9bf6c8e9f79812c57ba093a56cda55&i=1
+CCTV-5 体育,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=5c1933edfe4f9e222947d1f658ba62&i=0
+CCTV-5 体育,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=5c1933edfe4f9e222947d1f658ba62&i=1
+CCTV-5+ 体育赛事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=bf529a4083d429425b3fb771080e32&i=0
+CCTV-5+ 体育赛事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=bf529a4083d429425b3fb771080e32&i=1
+CCTV-6 电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=913e978b9ff6c2c097d13cd550ca4e&i=0
+CCTV-6 电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=913e978b9ff6c2c097d13cd550ca4e&i=1
+CCTV-7 国防军事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=4a934001d54ed056a62b761b9fd720&i=0
+CCTV-7 国防军事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=4a934001d54ed056a62b761b9fd720&i=1
+CCTV-8 电视剧,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=8c58b0a5bf1cb6627a06033cdb07ec&i=0
+CCTV-8 电视剧,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=8c58b0a5bf1cb6627a06033cdb07ec&i=1
+CCTV-9 纪录,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=72a4d8e423d0195f9e99e06b9707e9&i=0
+CCTV-9 纪录,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=72a4d8e423d0195f9e99e06b9707e9&i=1
+CCTV-10 科教,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=7355fd8b3b8066754b413433845fd8&i=0
+CCTV-10 科教,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=7355fd8b3b8066754b413433845fd8&i=1
+CCTV-11 戏曲,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=4a2e3861e3df3ee843a7b749e28cef&i=0
+CCTV-11 戏曲,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=4a2e3861e3df3ee843a7b749e28cef&i=1
+CCTV-12 社会与法,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=df013bdf5968d60fecd1c05999e561&i=0
+CCTV-12 社会与法,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=df013bdf5968d60fecd1c05999e561&i=1
+CCTV-13 新闻,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=cbed0393b1ef293eb99286f482ca6a&i=0
+CCTV-13 新闻,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=cbed0393b1ef293eb99286f482ca6a&i=1
+CCTV-14 少儿,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=cfcf7210f040f500bce0588e1fbb9e&i=0
+CCTV-14 少儿,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=cfcf7210f040f500bce0588e1fbb9e&i=1
+CCTV-15 音乐,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6cf7c31d2a4f5016469bb3784f1ad5&i=0
+CCTV-15 音乐,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6cf7c31d2a4f5016469bb3784f1ad5&i=1
+CCTV-17 农业农村,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=98f2c3517dfbfa85d2f45abff98b9d&i=0
+CCTV-17 农业农村,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=98f2c3517dfbfa85d2f45abff98b9d&i=1
+CCTV16,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=decae50de5aaad58b939c164d7e8c6
+CHC影迷电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=f3f1826ede8034b6d1d31c4f4c6598
+CHC动作电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=54862fc3a576de60cdaf34b5bfe018
+CHC家庭影院,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=27590dee0cebf6406e826d55573a93
 央视频·央视网频,#genre#
 CCTV-1HD,http://45.192.97.170:8880/play/11770.m3u8
 CCTV-2HD,http://45.192.97.170:8880/play/11771.m3u8
@@ -1019,58 +1019,58 @@ CCTV-央视台球,http://45.192.97.170:8880/play/11798.m3u8
 //http://51.68.34.78:20022/all.txt
 //fi4.bot-hosting.cloud:25238
 CCTV1,http://144.255.31.42:6688/udp/239.21.1.120:5002
-CCTV1,http://1.192.243.163:8188/rtp/239.16.20.1:10010
 CCTV1,http://171.8.138.124:8800/rtp/239.16.20.1:10010
-CCTV2,http://144.255.31.42:6688/udp/239.21.1.151:5002
+CCTV1,http://1.192.243.163:8188/rtp/239.16.20.1:10010
 CCTV2,http://171.8.138.124:8800/rtp/239.16.20.2:10020
 CCTV2,http://1.192.243.163:8188/rtp/239.16.20.2:10020
-CCTV3,http://1.192.243.163:8188/rtp/239.16.20.3:10030
+CCTV2,http://144.255.31.42:6688/udp/239.21.1.151:5002
 CCTV3,http://171.8.138.124:8800/rtp/239.16.20.3:10030
 CCTV3,http://144.255.31.42:6688/udp/239.21.2.45:5002
+CCTV3,http://1.192.243.163:8188/rtp/239.16.20.3:10030
 CCTV4,http://144.255.31.42:6688/udp/239.21.1.154:5002
 CCTV4,http://1.192.243.163:8188/rtp/239.16.20.4:10040
 CCTV4,http://144.255.31.42:6688/udp/239.21.2.29:5002
 CCTV4,http://171.8.138.124:8800/rtp/239.16.20.4:10040
+CCTV5,http://144.255.31.42:6688/udp/239.21.2.46:5002
 CCTV5,http://171.8.138.124:8800/rtp/239.16.20.53:10530
 CCTV5,http://1.192.243.163:8188/rtp/239.16.20.53:10530
-CCTV5,http://144.255.31.42:6688/udp/239.21.2.46:5002
-CCTV5+,http://171.8.138.124:8800/rtp/239.16.20.5:10050
 CCTV5+,http://1.192.243.163:8188/rtp/239.16.20.5:10050
+CCTV5+,http://171.8.138.124:8800/rtp/239.16.20.5:10050
 CCTV5+,http://144.255.31.42:6688/udp/239.21.1.142:5002
-CCTV6,http://144.255.31.42:6688/udp/239.21.2.47:5002
 CCTV6,http://1.192.243.163:8188/rtp/239.16.20.6:10060
+CCTV6,http://144.255.31.42:6688/udp/239.21.2.47:5002
 CCTV6,http://171.8.138.124:8800/rtp/239.16.20.6:10060
-CCTV7,http://171.8.138.124:8800/rtp/239.16.20.51:10510
-CCTV7,http://144.255.31.42:6688/udp/239.21.1.152:5002
 CCTV7,http://1.192.243.163:8188/rtp/239.16.20.51:10510
+CCTV7,http://144.255.31.42:6688/udp/239.21.1.152:5002
+CCTV7,http://171.8.138.124:8800/rtp/239.16.20.51:10510
 CCTV8,http://144.255.31.42:6688/udp/239.21.2.48:5002
-CCTV8,http://171.8.138.124:8800/rtp/239.16.20.8:10080
 CCTV8,http://1.192.243.163:8188/rtp/239.16.20.8:10080
+CCTV8,http://171.8.138.124:8800/rtp/239.16.20.8:10080
+CCTV9,http://144.255.31.42:6688/udp/239.21.1.153:5002
 CCTV9,http://171.8.138.124:8800/rtp/239.16.20.9:10090
 CCTV9,http://1.192.243.163:8188/rtp/239.16.20.9:10090
-CCTV9,http://144.255.31.42:6688/udp/239.21.1.153:5002
-CCTV10,http://171.8.138.124:8800/rtp/239.16.20.10:10100
-CCTV10,http://1.192.243.163:8188/rtp/239.16.20.10:10100
 CCTV10,http://144.255.31.42:6688/udp/239.21.1.155:5002
-CCTV11,http://144.255.31.42:6688/udp/239.21.2.2:5002
+CCTV10,http://1.192.243.163:8188/rtp/239.16.20.10:10100
+CCTV10,http://171.8.138.124:8800/rtp/239.16.20.10:10100
 CCTV11,http://1.192.243.163:8188/rtp/239.16.20.11:10110
-CCTV11,http://1mv3n3493d.apps.bot-hosting.cloud/cctv11.m3u8
 CCTV11,http://171.8.138.124:8800/rtp/239.16.20.11:10110
+CCTV11,http://144.255.31.42:6688/udp/239.21.2.2:5002
+CCTV11,http://1mv3n3493d.apps.bot-hosting.cloud/cctv11.m3u8
 CCTV12,http://1.192.243.163:8188/rtp/239.16.20.12:10120
 CCTV12,http://144.255.31.42:6688/udp/239.21.1.156:5002
 CCTV12,http://171.8.138.124:8800/rtp/239.16.20.12:10120
 CCTV12,http://1mv3n3493d.apps.bot-hosting.cloud/cctv12.m3u8
 CCTV13,http://144.255.31.42:6688/udp/239.21.2.3:5002
-CCTV13,http://171.8.138.124:8800/rtp/239.16.20.13:10130
 CCTV13,http://1.192.243.163:8188/rtp/239.16.20.13:10130
+CCTV13,http://171.8.138.124:8800/rtp/239.16.20.13:10130
 CCTV14,http://144.255.31.42:6688/udp/239.21.1.157:5002
 CCTV14,http://171.8.138.124:8800/rtp/239.16.20.14:10140
 CCTV14,http://1.192.243.163:8188/rtp/239.16.20.14:10140
 CCTV14,http://1mv3n3493d.apps.bot-hosting.cloud/cctv14.m3u8
-CCTV15,http://144.255.31.42:6688/udp/239.21.2.4:5002
 CCTV15,http://171.8.138.124:8800/rtp/239.16.20.15:10150
 CCTV15,http://1.192.243.163:8188/rtp/239.16.20.15:10150
 CCTV15,http://1mv3n3493d.apps.bot-hosting.cloud/cctv15.m3u8
+CCTV15,http://144.255.31.42:6688/udp/239.21.2.4:5002
 CCTV17,http://144.255.31.42:6688/udp/239.21.1.186:5002
 CCTV17,http://171.8.138.124:8800/rtp/239.16.20.7:10070
 CCTV17,http://1.192.243.163:8188/rtp/239.16.20.7:10070
@@ -1079,128 +1079,134 @@ CCTV-4K 超高清,http://1mv3n3493d.apps.bot-hosting.cloud/cctv4k.m3u8
 CCTV 风云剧场,http://1mv3n3493d.apps.bot-hosting.cloud/cctvfyjc.m3u8
 CCTV 第一剧场,http://1mv3n3493d.apps.bot-hosting.cloud/cctvdyjc.m3u8
 CCTV 怀旧剧场,http://1mv3n3493d.apps.bot-hosting.cloud/cctvhjjc.m3u8
+CCTV1,http://173.208.212.130:8181/720p/cctv1.m3u8
 CCTV1,http://144.255.31.42:6688/udp/239.21.1.120:5002
-CCTV1,http://1.192.243.163:8188/rtp/239.16.20.1:10010
 CCTV1,http://171.8.138.124:8800/rtp/239.16.20.1:10010
+CCTV1,http://1.192.243.163:8188/rtp/239.16.20.1:10010
 CCTV2,http://173.208.212.130:8181/720p/cctv2.m3u8
-CCTV2,http://144.255.31.42:6688/udp/239.21.1.151:5002
 CCTV2,http://171.8.138.124:8800/rtp/239.16.20.2:10020
 CCTV2,http://1.192.243.163:8188/rtp/239.16.20.2:10020
+CCTV2,http://144.255.31.42:6688/udp/239.21.1.151:5002
 CCTV3,http://173.208.212.130:8181/720p/cctv3.m3u8
-CCTV3,http://1.192.243.163:8188/rtp/239.16.20.3:10030
 CCTV3,http://171.8.138.124:8800/rtp/239.16.20.3:10030
 CCTV3,http://144.255.31.42:6688/udp/239.21.2.45:5002
+CCTV3,http://1.192.243.163:8188/rtp/239.16.20.3:10030
 CCTV4,http://173.208.212.130:8181/720p/cctv4.m3u8
 CCTV4,http://144.255.31.42:6688/udp/239.21.1.154:5002
 CCTV4,http://1.192.243.163:8188/rtp/239.16.20.4:10040
 CCTV4,http://144.255.31.42:6688/udp/239.21.2.29:5002
 CCTV4,http://171.8.138.124:8800/rtp/239.16.20.4:10040
+CCTV5,http://144.255.31.42:6688/udp/239.21.2.46:5002
 CCTV5,http://171.8.138.124:8800/rtp/239.16.20.53:10530
 CCTV5,http://1.192.243.163:8188/rtp/239.16.20.53:10530
-CCTV5,http://144.255.31.42:6688/udp/239.21.2.46:5002
-CCTV5+,http://171.8.138.124:8800/rtp/239.16.20.5:10050
 CCTV5+,http://1.192.243.163:8188/rtp/239.16.20.5:10050
+CCTV5+,http://171.8.138.124:8800/rtp/239.16.20.5:10050
 CCTV5+,http://144.255.31.42:6688/udp/239.21.1.142:5002
-CCTV6,http://144.255.31.42:6688/udp/239.21.2.47:5002
+CCTV6,http://173.208.212.130:8181/720p/cctv6.m3u8
 CCTV6,http://1.192.243.163:8188/rtp/239.16.20.6:10060
+CCTV6,http://144.255.31.42:6688/udp/239.21.2.47:5002
 CCTV6,http://171.8.138.124:8800/rtp/239.16.20.6:10060
-CCTV7,http://171.8.138.124:8800/rtp/239.16.20.51:10510
-CCTV7,http://144.255.31.42:6688/udp/239.21.1.152:5002
 CCTV7,http://1.192.243.163:8188/rtp/239.16.20.51:10510
+CCTV7,http://144.255.31.42:6688/udp/239.21.1.152:5002
+CCTV7,http://171.8.138.124:8800/rtp/239.16.20.51:10510
+CCTV8,http://173.208.212.130:8181/720p/cctv8.m3u8
 CCTV8,http://144.255.31.42:6688/udp/239.21.2.48:5002
-CCTV8,http://171.8.138.124:8800/rtp/239.16.20.8:10080
 CCTV8,http://1.192.243.163:8188/rtp/239.16.20.8:10080
+CCTV8,http://171.8.138.124:8800/rtp/239.16.20.8:10080
+CCTV9,http://144.255.31.42:6688/udp/239.21.1.153:5002
 CCTV9,http://171.8.138.124:8800/rtp/239.16.20.9:10090
 CCTV9,http://1.192.243.163:8188/rtp/239.16.20.9:10090
-CCTV9,http://144.255.31.42:6688/udp/239.21.1.153:5002
-CCTV10,http://171.8.138.124:8800/rtp/239.16.20.10:10100
-CCTV10,http://1.192.243.163:8188/rtp/239.16.20.10:10100
 CCTV10,http://144.255.31.42:6688/udp/239.21.1.155:5002
-CCTV11,http://144.255.31.42:6688/udp/239.21.2.2:5002
+CCTV10,http://1.192.243.163:8188/rtp/239.16.20.10:10100
+CCTV10,http://171.8.138.124:8800/rtp/239.16.20.10:10100
 CCTV11,http://1.192.243.163:8188/rtp/239.16.20.11:10110
 CCTV11,http://171.8.138.124:8800/rtp/239.16.20.11:10110
+CCTV11,http://144.255.31.42:6688/udp/239.21.2.2:5002
 CCTV12,http://1.192.243.163:8188/rtp/239.16.20.12:10120
 CCTV12,http://144.255.31.42:6688/udp/239.21.1.156:5002
 CCTV12,http://171.8.138.124:8800/rtp/239.16.20.12:10120
 CCTV13,http://144.255.31.42:6688/udp/239.21.2.3:5002
-CCTV13,http://171.8.138.124:8800/rtp/239.16.20.13:10130
 CCTV13,http://1.192.243.163:8188/rtp/239.16.20.13:10130
+CCTV13,http://171.8.138.124:8800/rtp/239.16.20.13:10130
+CCTV14,http://173.208.212.130:8181/720p/cctv14.m3u8
 CCTV14,http://144.255.31.42:6688/udp/239.21.1.157:5002
 CCTV14,http://171.8.138.124:8800/rtp/239.16.20.14:10140
 CCTV14,http://1.192.243.163:8188/rtp/239.16.20.14:10140
-CCTV15,http://144.255.31.42:6688/udp/239.21.2.4:5002
+CCTV15,http://173.208.212.130:8181/720p/cctv15.m3u8
 CCTV15,http://171.8.138.124:8800/rtp/239.16.20.15:10150
 CCTV15,http://1.192.243.163:8188/rtp/239.16.20.15:10150
+CCTV15,http://144.255.31.42:6688/udp/239.21.2.4:5002
 CCTV16,http://173.208.212.130:8181/720p/cctv16.m3u8
 CCTV17,http://173.208.212.130:8181/720p/cctv17.m3u8
 CCTV17,http://144.255.31.42:6688/udp/239.21.1.186:5002
 CCTV17,http://171.8.138.124:8800/rtp/239.16.20.7:10070
 CCTV17,http://1.192.243.163:8188/rtp/239.16.20.7:10070
 CCTV1,http://144.255.31.42:6688/udp/239.21.1.120:5002
-CCTV1,http://1.192.243.163:8188/rtp/239.16.20.1:10010
 CCTV1,http://171.8.138.124:8800/rtp/239.16.20.1:10010
 CCTV1,https://stzjtv.ccwu.cc/cctv1/playlist.m3u8
-CCTV2,http://144.255.31.42:6688/udp/239.21.1.151:5002
+CCTV1,http://1.192.243.163:8188/rtp/239.16.20.1:10010
 CCTV2,http://171.8.138.124:8800/rtp/239.16.20.2:10020
 CCTV2,http://1.192.243.163:8188/rtp/239.16.20.2:10020
+CCTV2,http://144.255.31.42:6688/udp/239.21.1.151:5002
 CCTV2,https://stzjtv.ccwu.cc/cctv2/playlist.m3u8
-CCTV3,http://1.192.243.163:8188/rtp/239.16.20.3:10030
 CCTV3,http://171.8.138.124:8800/rtp/239.16.20.3:10030
 CCTV3,http://144.255.31.42:6688/udp/239.21.2.45:5002
+CCTV3,http://1.192.243.163:8188/rtp/239.16.20.3:10030
 CCTV3,https://stzjtv.ccwu.cc/cctv3/playlist.m3u8
 CCTV4,http://144.255.31.42:6688/udp/239.21.1.154:5002
 CCTV4,http://1.192.243.163:8188/rtp/239.16.20.4:10040
 CCTV4,http://144.255.31.42:6688/udp/239.21.2.29:5002
 CCTV4,http://171.8.138.124:8800/rtp/239.16.20.4:10040
 CCTV4,https://stzjtv.ccwu.cc/cctv4/playlist.m3u8
-CCTV5,http://171.8.138.124:8800/rtp/239.16.20.53:10530
-CCTV5,http://1.192.243.163:8188/rtp/239.16.20.53:10530
 CCTV5,http://144.255.31.42:6688/udp/239.21.2.46:5002
 CCTV5,https://stzjtv.ccwu.cc/cctv5/playlist.m3u8
-CCTV5+,http://171.8.138.124:8800/rtp/239.16.20.5:10050
+CCTV5,http://171.8.138.124:8800/rtp/239.16.20.53:10530
+CCTV5,http://1.192.243.163:8188/rtp/239.16.20.53:10530
 CCTV5+,http://1.192.243.163:8188/rtp/239.16.20.5:10050
+CCTV5+,http://171.8.138.124:8800/rtp/239.16.20.5:10050
 CCTV5+,https://stzjtv.ccwu.cc/cctv5p/playlist.m3u8
 CCTV5+,http://144.255.31.42:6688/udp/239.21.1.142:5002
-CCTV6,http://144.255.31.42:6688/udp/239.21.2.47:5002
 CCTV6,http://1.192.243.163:8188/rtp/239.16.20.6:10060
+CCTV6,http://144.255.31.42:6688/udp/239.21.2.47:5002
 CCTV6,http://171.8.138.124:8800/rtp/239.16.20.6:10060
 CCTV6,https://stzjtv.ccwu.cc/cctv6/playlist.m3u8
-CCTV7,http://171.8.138.124:8800/rtp/239.16.20.51:10510
-CCTV7,http://144.255.31.42:6688/udp/239.21.1.152:5002
 CCTV7,http://1.192.243.163:8188/rtp/239.16.20.51:10510
+CCTV7,http://144.255.31.42:6688/udp/239.21.1.152:5002
 CCTV7,https://stzjtv.ccwu.cc/cctv7/playlist.m3u8
+CCTV7,http://171.8.138.124:8800/rtp/239.16.20.51:10510
 CCTV8,http://144.255.31.42:6688/udp/239.21.2.48:5002
-CCTV8,http://171.8.138.124:8800/rtp/239.16.20.8:10080
 CCTV8,http://1.192.243.163:8188/rtp/239.16.20.8:10080
 CCTV8,https://stzjtv.ccwu.cc/cctv8/playlist.m3u8
+CCTV8,http://171.8.138.124:8800/rtp/239.16.20.8:10080
+CCTV9,http://144.255.31.42:6688/udp/239.21.1.153:5002
 CCTV9,http://171.8.138.124:8800/rtp/239.16.20.9:10090
 CCTV9,http://1.192.243.163:8188/rtp/239.16.20.9:10090
 CCTV9,https://stzjtv.ccwu.cc/cctv9/playlist.m3u8
-CCTV9,http://144.255.31.42:6688/udp/239.21.1.153:5002
-CCTV10,http://171.8.138.124:8800/rtp/239.16.20.10:10100
-CCTV10,http://1.192.243.163:8188/rtp/239.16.20.10:10100
 CCTV10,http://144.255.31.42:6688/udp/239.21.1.155:5002
+CCTV10,http://1.192.243.163:8188/rtp/239.16.20.10:10100
+CCTV10,http://171.8.138.124:8800/rtp/239.16.20.10:10100
 CCTV10,https://stzjtv.ccwu.cc/cctv10/playlist.m3u8
-CCTV11,http://144.255.31.42:6688/udp/239.21.2.2:5002
 CCTV11,http://1.192.243.163:8188/rtp/239.16.20.11:10110
-CCTV11,https://stzjtv.ccwu.cc/cctv11/playlist.m3u8
 CCTV11,http://171.8.138.124:8800/rtp/239.16.20.11:10110
+CCTV11,http://144.255.31.42:6688/udp/239.21.2.2:5002
+CCTV11,https://stzjtv.ccwu.cc/cctv11/playlist.m3u8
 CCTV12,http://1.192.243.163:8188/rtp/239.16.20.12:10120
 CCTV12,http://144.255.31.42:6688/udp/239.21.1.156:5002
 CCTV12,http://171.8.138.124:8800/rtp/239.16.20.12:10120
 CCTV12,https://stzjtv.ccwu.cc/cctv12/playlist.m3u8
 CCTV13,http://144.255.31.42:6688/udp/239.21.2.3:5002
-CCTV13,http://171.8.138.124:8800/rtp/239.16.20.13:10130
 CCTV13,http://1.192.243.163:8188/rtp/239.16.20.13:10130
+CCTV13,http://171.8.138.124:8800/rtp/239.16.20.13:10130
 CCTV13,https://stzjtv.ccwu.cc/cctv13/playlist.m3u8
 CCTV14,http://144.255.31.42:6688/udp/239.21.1.157:5002
 CCTV14,http://171.8.138.124:8800/rtp/239.16.20.14:10140
 CCTV14,http://1.192.243.163:8188/rtp/239.16.20.14:10140
 CCTV14,https://stzjtv.ccwu.cc/cctv14/playlist.m3u8
-CCTV15,http://144.255.31.42:6688/udp/239.21.2.4:5002
 CCTV15,http://171.8.138.124:8800/rtp/239.16.20.15:10150
 CCTV15,http://1.192.243.163:8188/rtp/239.16.20.15:10150
 CCTV15,https://stzjtv.ccwu.cc/cctv15/playlist.m3u8
+CCTV15,http://144.255.31.42:6688/udp/239.21.2.4:5002
+CCTV16,https://stzjtv.ccwu.cc/cctv16/playlist.m3u8
 CCTV17,http://144.255.31.42:6688/udp/239.21.1.186:5002
 CCTV17,http://171.8.138.124:8800/rtp/239.16.20.7:10070
 CCTV17,http://1.192.243.163:8188/rtp/239.16.20.7:10070
@@ -1210,80 +1216,80 @@ CCTV17,https://stzjtv.ccwu.cc/cctv17/playlist.m3u8
 北京卫视,http://171.8.138.124:8800/rtp/239.16.20.76:10760
 北京卫视,http://1.192.243.163:8188/rtp/239.16.20.76:10760
 江苏卫视,http://144.255.31.42:6688/udp/239.21.1.89:5002
-江苏卫视,http://1.192.243.163:8188/rtp/239.16.20.74:10740
 江苏卫视,http://171.8.138.124:8800/rtp/239.16.20.74:10740
+江苏卫视,http://1.192.243.163:8188/rtp/239.16.20.74:10740
 东方卫视,http://171.8.138.124:8800/rtp/239.16.20.73:10730
 东方卫视,http://144.255.31.42:6688/udp/239.21.1.111:5002
 东方卫视,http://1.192.243.163:8188/rtp/239.16.20.73:10730
-浙江卫视,http://171.8.138.124:8800/rtp/239.16.20.71:10710
 浙江卫视,http://144.255.31.42:6688/udp/239.21.1.90:5002
+浙江卫视,http://171.8.138.124:8800/rtp/239.16.20.71:10710
 浙江卫视,http://1.192.243.163:8188/rtp/239.16.20.71:10710
 湖南卫视,http://171.8.138.124:8800/rtp/239.16.20.72:10720
 湖南卫视,http://144.255.31.42:6688/udp/239.21.1.158:5002
 湖南卫视,http://1.192.243.163:8188/rtp/239.16.20.72:10720
-湖北卫视,http://144.255.31.42:6688/udp/239.21.1.163:5002
 湖北卫视,http://171.8.138.124:8800/rtp/239.16.20.87:10870
+湖北卫视,http://144.255.31.42:6688/udp/239.21.1.163:5002
 湖北卫视,http://1.192.243.163:8188/rtp/239.16.20.87:10870
-广东卫视,http://1.192.243.163:8188/rtp/239.16.20.98:10980
-广东卫视,http://144.255.31.42:6688/udp/239.21.1.92:5002
 广东卫视,http://171.8.138.124:8800/rtp/239.16.20.98:10980
-广西卫视,http://171.8.138.124:8800/rtp/239.16.20.84:10840
+广东卫视,http://144.255.31.42:6688/udp/239.21.1.92:5002
+广东卫视,http://1.192.243.163:8188/rtp/239.16.20.98:10980
 广西卫视,http://1.192.243.163:8188/rtp/239.16.20.84:10840
-黑龙江卫视,http://1.192.243.163:8188/rtp/239.16.20.99:10990
+广西卫视,http://171.8.138.124:8800/rtp/239.16.20.84:10840
 黑龙江卫视,http://171.8.138.124:8800/rtp/239.16.20.99:10990
-海南卫视,http://144.255.31.42:6688/udp/239.21.2.14:5002
-海南卫视,http://1.192.243.163:8188/rtp/239.16.20.97:10970
+黑龙江卫视,http://1.192.243.163:8188/rtp/239.16.20.99:10990
 海南卫视,http://171.8.138.124:8800/rtp/239.16.20.97:10970
+海南卫视,http://1.192.243.163:8188/rtp/239.16.20.97:10970
+海南卫视,http://144.255.31.42:6688/udp/239.21.2.14:5002
 重庆卫视,http://144.255.31.42:6688/udp/239.21.1.233:5002
-重庆卫视,http://171.8.138.124:8800/rtp/239.16.20.79:10790
 重庆卫视,http://1.192.243.163:8188/rtp/239.16.20.79:10790
+重庆卫视,http://171.8.138.124:8800/rtp/239.16.20.79:10790
 深圳卫视,http://144.255.31.42:6688/udp/239.21.1.93:5002
-深圳卫视,http://1.192.243.163:8188/rtp/239.16.20.77:10770
 深圳卫视,http://171.8.138.124:8800/rtp/239.16.20.77:10770
-四川卫视,http://144.255.31.42:6688/udp/239.21.2.15:5002
-四川卫视,http://171.8.138.124:8800/rtp/239.16.20.86:10860
+深圳卫视,http://1.192.243.163:8188/rtp/239.16.20.77:10770
 四川卫视,http://1.192.243.163:8188/rtp/239.16.20.86:10860
-河南卫视,http://144.255.31.42:6688/udp/239.21.2.37:5002
-河南卫视,http://171.8.138.124:8800/rtp/239.16.20.21:10210
+四川卫视,http://171.8.138.124:8800/rtp/239.16.20.86:10860
+四川卫视,http://144.255.31.42:6688/udp/239.21.2.15:5002
 河南卫视,http://1.192.243.163:8188/rtp/239.16.20.21:10210
+河南卫视,http://171.8.138.124:8800/rtp/239.16.20.21:10210
+河南卫视,http://144.255.31.42:6688/udp/239.21.2.37:5002
 东南卫视,http://144.255.31.42:6688/udp/239.21.1.113:5002
-东南卫视,http://1.192.243.163:8188/rtp/239.16.20.82:10820
 东南卫视,http://171.8.138.124:8800/rtp/239.16.20.82:10820
+东南卫视,http://1.192.243.163:8188/rtp/239.16.20.82:10820
 贵州卫视,http://1.192.243.163:8188/rtp/239.16.20.81:10810
 贵州卫视,http://171.8.138.124:8800/rtp/239.16.20.81:10810
 贵州卫视,http://144.255.31.42:6688/udp/239.21.1.166:5002
 江西卫视,http://1.192.243.163:8188/rtp/239.16.20.89:10890
 江西卫视,http://171.8.138.124:8800/rtp/239.16.20.89:10890
 江西卫视,http://144.255.31.42:6688/udp/239.21.1.167:5002
-辽宁卫视,http://144.255.31.42:6688/udp/239.21.1.164:5002
 辽宁卫视,http://171.8.138.124:8800/rtp/239.16.20.95:10950
 辽宁卫视,http://1.192.243.163:8188/rtp/239.16.20.95:10950
+辽宁卫视,http://144.255.31.42:6688/udp/239.21.1.164:5002
 安徽卫视,http://144.255.31.42:6688/udp/239.21.1.159:5002
-安徽卫视,http://1.192.243.163:8188/rtp/239.16.20.75:10750
 安徽卫视,http://171.8.138.124:8800/rtp/239.16.20.75:10750
-河北卫视,http://171.8.138.124:8800/rtp/239.16.20.88:10880
+安徽卫视,http://1.192.243.163:8188/rtp/239.16.20.75:10750
 河北卫视,http://144.255.31.42:6688/udp/239.21.1.168:5002
+河北卫视,http://171.8.138.124:8800/rtp/239.16.20.88:10880
 河北卫视,http://1.192.243.163:8188/rtp/239.16.20.88:10880
 山东卫视,http://144.255.31.42:6688/udp/239.21.1.87:5002
-山东卫视,http://1.192.243.163:8188/rtp/239.16.20.80:10800
 山东卫视,http://171.8.138.124:8800/rtp/239.16.20.80:10800
+山东卫视,http://1.192.243.163:8188/rtp/239.16.20.80:10800
 天津卫视,http://171.8.138.124:8800/rtp/239.16.20.96:10960
 天津卫视,http://144.255.31.42:6688/udp/239.21.1.165:5002
 天津卫视,http://1.192.243.163:8188/rtp/239.16.20.96:10960
-吉林卫视,http://144.255.31.42:6688/udp/239.21.2.49:5002
 吉林卫视,http://1.192.243.163:8188/rtp/239.16.20.94:10940
+吉林卫视,http://144.255.31.42:6688/udp/239.21.2.49:5002
 吉林卫视,http://171.8.138.124:8800/rtp/239.16.20.94:10940
 陕西卫视,http://171.8.138.124:8800/rtp/239.16.20.83:10830
 陕西卫视,http://1.192.243.163:8188/rtp/239.16.20.83:10830
-云南卫视,http://171.8.138.124:8800/rtp/239.16.20.85:10850
 云南卫视,http://1.192.243.163:8188/rtp/239.16.20.85:10850
+云南卫视,http://171.8.138.124:8800/rtp/239.16.20.85:10850
 青海卫视,http://144.255.31.42:6688/udp/239.21.2.51:5002
 青海卫视,http://171.8.138.124:8800/rtp/239.16.20.101:11010
 青海卫视,http://1.192.243.163:8188/rtp/239.16.20.101:11010
 安徽卫视,http://173.208.212.130:8181/720p/ahws.m3u8
 安徽卫视,http://144.255.31.42:6688/udp/239.21.1.159:5002
-安徽卫视,http://1.192.243.163:8188/rtp/239.16.20.75:10750
 安徽卫视,http://171.8.138.124:8800/rtp/239.16.20.75:10750
+安徽卫视,http://1.192.243.163:8188/rtp/239.16.20.75:10750
 北京卫视,http://173.208.212.130:8181/720p/bjws.m3u8
 北京卫视,http://144.255.31.42:6688/udp/239.21.1.88:5002
 北京卫视,http://171.8.138.124:8800/rtp/239.16.20.76:10760
@@ -1293,59 +1299,141 @@ CCTV17,https://stzjtv.ccwu.cc/cctv17/playlist.m3u8
 东方卫视,http://144.255.31.42:6688/udp/239.21.1.111:5002
 东方卫视,http://1.192.243.163:8188/rtp/239.16.20.73:10730
 广东卫视,http://173.208.212.130:8181/720p/gdws.m3u8
-广东卫视,http://1.192.243.163:8188/rtp/239.16.20.98:10980
-广东卫视,http://144.255.31.42:6688/udp/239.21.1.92:5002
 广东卫视,http://171.8.138.124:8800/rtp/239.16.20.98:10980
-河北卫视,http://171.8.138.124:8800/rtp/239.16.20.88:10880
+广东卫视,http://144.255.31.42:6688/udp/239.21.1.92:5002
+广东卫视,http://1.192.243.163:8188/rtp/239.16.20.98:10980
 河北卫视,http://144.255.31.42:6688/udp/239.21.1.168:5002
+河北卫视,http://171.8.138.124:8800/rtp/239.16.20.88:10880
 河北卫视,http://1.192.243.163:8188/rtp/239.16.20.88:10880
-河南卫视,http://144.255.31.42:6688/udp/239.21.2.37:5002
-河南卫视,http://171.8.138.124:8800/rtp/239.16.20.21:10210
 河南卫视,http://1.192.243.163:8188/rtp/239.16.20.21:10210
+河南卫视,http://171.8.138.124:8800/rtp/239.16.20.21:10210
+河南卫视,http://144.255.31.42:6688/udp/239.21.2.37:5002
 湖南卫视,http://173.208.212.130:8181/720p/hnws.m3u8
 湖南卫视,http://171.8.138.124:8800/rtp/239.16.20.72:10720
 湖南卫视,http://144.255.31.42:6688/udp/239.21.1.158:5002
 湖南卫视,http://1.192.243.163:8188/rtp/239.16.20.72:10720
 江苏卫视,http://173.208.212.130:8181/720p/jsws.m3u8
 江苏卫视,http://144.255.31.42:6688/udp/239.21.1.89:5002
-江苏卫视,http://1.192.243.163:8188/rtp/239.16.20.74:10740
 江苏卫视,http://171.8.138.124:8800/rtp/239.16.20.74:10740
+江苏卫视,http://1.192.243.163:8188/rtp/239.16.20.74:10740
 山东卫视,http://173.208.212.130:8181/720p/sdws.m3u8
 山东卫视,http://144.255.31.42:6688/udp/239.21.1.87:5002
-山东卫视,http://1.192.243.163:8188/rtp/239.16.20.80:10800
 山东卫视,http://171.8.138.124:8800/rtp/239.16.20.80:10800
+山东卫视,http://1.192.243.163:8188/rtp/239.16.20.80:10800
 深圳卫视,http://173.208.212.130:8181/720p/szws.m3u8
 深圳卫视,http://144.255.31.42:6688/udp/239.21.1.93:5002
-深圳卫视,http://1.192.243.163:8188/rtp/239.16.20.77:10770
 深圳卫视,http://171.8.138.124:8800/rtp/239.16.20.77:10770
+深圳卫视,http://1.192.243.163:8188/rtp/239.16.20.77:10770
 天津卫视,http://173.208.212.130:8181/720p/tjws.m3u8
 天津卫视,http://171.8.138.124:8800/rtp/239.16.20.96:10960
 天津卫视,http://144.255.31.42:6688/udp/239.21.1.165:5002
 天津卫视,http://1.192.243.163:8188/rtp/239.16.20.96:10960
 浙江卫视,http://173.208.212.130:8181/720p/zjws.m3u8
-浙江卫视,http://171.8.138.124:8800/rtp/239.16.20.71:10710
 浙江卫视,http://144.255.31.42:6688/udp/239.21.1.90:5002
+浙江卫视,http://171.8.138.124:8800/rtp/239.16.20.71:10710
 浙江卫视,http://1.192.243.163:8188/rtp/239.16.20.71:10710
 江苏卫视,http://144.255.31.42:6688/udp/239.21.1.89:5002
-江苏卫视,http://1.192.243.163:8188/rtp/239.16.20.74:10740
 江苏卫视,http://171.8.138.124:8800/rtp/239.16.20.74:10740
+江苏卫视,http://1.192.243.163:8188/rtp/239.16.20.74:10740
 江苏卫视,http://144.255.31.42:6688/udp/239.21.1.89:5002
-江苏卫视,http://1.192.243.163:8188/rtp/239.16.20.74:10740
 江苏卫视,http://171.8.138.124:8800/rtp/239.16.20.74:10740
+江苏卫视,http://1.192.243.163:8188/rtp/239.16.20.74:10740
 东方卫视,http://171.8.138.124:8800/rtp/239.16.20.73:10730
 东方卫视,http://144.255.31.42:6688/udp/239.21.1.111:5002
 东方卫视,http://1.192.243.163:8188/rtp/239.16.20.73:10730
 山东卫视,http://144.255.31.42:6688/udp/239.21.1.87:5002
-山东卫视,http://1.192.243.163:8188/rtp/239.16.20.80:10800
 山东卫视,http://171.8.138.124:8800/rtp/239.16.20.80:10800
-河北卫视,http://171.8.138.124:8800/rtp/239.16.20.88:10880
+山东卫视,http://1.192.243.163:8188/rtp/239.16.20.80:10800
+山东卫视,https://stzjtv.ccwu.cc/sd_sdtv/playlist.m3u8
 河北卫视,http://144.255.31.42:6688/udp/239.21.1.168:5002
+河北卫视,http://171.8.138.124:8800/rtp/239.16.20.88:10880
 河北卫视,http://1.192.243.163:8188/rtp/239.16.20.88:10880
 河北卫视,https://stzjtv.ccwu.cc/hb_hebeiweishi/playlist.m3u8
-广东卫视,https://stzjtv.ccwu.cc/gd_guangdongweishi/playlist.m3u8
-广东卫视,http://1.192.243.163:8188/rtp/239.16.20.98:10980
-广东卫视,http://144.255.31.42:6688/udp/239.21.1.92:5002
 广东卫视,http://171.8.138.124:8800/rtp/239.16.20.98:10980
+广东卫视,http://144.255.31.42:6688/udp/239.21.1.92:5002
+广东卫视,http://1.192.243.163:8188/rtp/239.16.20.98:10980
+efityt672,#genre#
+CCTV-1,http://efityt672n.apps.bot-hosting.cloud/cctv1/playlist.m3u8
+CCTV-2,http://efityt672n.apps.bot-hosting.cloud/cctv2/playlist.m3u8
+CCTV-3,http://efityt672n.apps.bot-hosting.cloud/cctv3/playlist.m3u8
+CCTV-4,http://efityt672n.apps.bot-hosting.cloud/cctv4/playlist.m3u8
+CCTV-5,http://efityt672n.apps.bot-hosting.cloud/cctv5/playlist.m3u8
+CCTV-5+,http://efityt672n.apps.bot-hosting.cloud/cctv5p/playlist.m3u8
+CCTV-6,http://efityt672n.apps.bot-hosting.cloud/cctv6/playlist.m3u8
+CCTV-7,http://efityt672n.apps.bot-hosting.cloud/cctv7/playlist.m3u8
+CCTV-8,http://efityt672n.apps.bot-hosting.cloud/cctv8/playlist.m3u8
+CCTV-9,http://efityt672n.apps.bot-hosting.cloud/cctv9/playlist.m3u8
+CCTV-10,http://efityt672n.apps.bot-hosting.cloud/cctv10/playlist.m3u8
+CCTV-11,http://efityt672n.apps.bot-hosting.cloud/cctv11/playlist.m3u8
+CCTV-12,http://efityt672n.apps.bot-hosting.cloud/cctv12/playlist.m3u8
+CCTV-13,http://efityt672n.apps.bot-hosting.cloud/cctv13/playlist.m3u8
+CCTV-14,http://efityt672n.apps.bot-hosting.cloud/cctv14/playlist.m3u8
+CCTV-15,http://efityt672n.apps.bot-hosting.cloud/cctv15/playlist.m3u8
+CCTV-16,http://efityt672n.apps.bot-hosting.cloud/cctv16/playlist.m3u8
+CCTV-17,http://efityt672n.apps.bot-hosting.cloud/cctv17/playlist.m3u8
+广东卫视,http://efityt672n.apps.bot-hosting.cloud/gd_guangdongweishi/playlist.m3u8
+广东珠江,http://efityt672n.apps.bot-hosting.cloud/gd_guangdongzhujiang/playlist.m3u8
+广东新闻,http://efityt672n.apps.bot-hosting.cloud/gd_guangdongxinwen/playlist.m3u8
+广东民生,http://efityt672n.apps.bot-hosting.cloud/gd_guangdongminsheng/playlist.m3u8
+广东体育,http://efityt672n.apps.bot-hosting.cloud/gd_guangdongtiyu/playlist.m3u8
+大湾区卫视,http://efityt672n.apps.bot-hosting.cloud/gd_dawanquweishi/playlist.m3u8
+大湾区卫视（海外版）,http://efityt672n.apps.bot-hosting.cloud/gd_dawanquweishi_haiwai/playlist.m3u8
+广东影视,http://efityt672n.apps.bot-hosting.cloud/gd_guangdongyingshi/playlist.m3u8
+4K超高清,http://efityt672n.apps.bot-hosting.cloud/gd_4kchaogaoqing/playlist.m3u8
+广东少儿,http://efityt672n.apps.bot-hosting.cloud/gd_guangdongshaoer/playlist.m3u8
+嘉佳卡通,http://efityt672n.apps.bot-hosting.cloud/gd_jiajiakatong/playlist.m3u8
+岭南戏曲,http://efityt672n.apps.bot-hosting.cloud/gd_lingnanxiqu/playlist.m3u8
+广东移动,http://efityt672n.apps.bot-hosting.cloud/gd_guangdongyidong/playlist.m3u8
+广东台经典剧,http://efityt672n.apps.bot-hosting.cloud/gd_jingdianju/playlist.m3u8
+纪录片,http://efityt672n.apps.bot-hosting.cloud/gd_jilupian/playlist.m3u8
+健康,http://efityt672n.apps.bot-hosting.cloud/gd_jiankang/playlist.m3u8
+GRTN生活频道,http://efityt672n.apps.bot-hosting.cloud/gd_grtnshenghuo/playlist.m3u8
+金鹰卡通,http://efityt672n.apps.bot-hosting.cloud/mg_jykt/playlist.m3u8
+湖南经视,http://efityt672n.apps.bot-hosting.cloud/mg_hnjs/playlist.m3u8
+湖南娱乐,http://efityt672n.apps.bot-hosting.cloud/mg_hnyl/playlist.m3u8
+湖南电影,http://efityt672n.apps.bot-hosting.cloud/mg_hndy/playlist.m3u8
+湖南都市,http://efityt672n.apps.bot-hosting.cloud/mg_hnds/playlist.m3u8
+湖南电视剧,http://efityt672n.apps.bot-hosting.cloud/mg_hndsj/playlist.m3u8
+金鹰纪实,http://efityt672n.apps.bot-hosting.cloud/mg_jyjs/playlist.m3u8
+湖南爱晚,http://efityt672n.apps.bot-hosting.cloud/mg_hnaw/playlist.m3u8
+江苏卫视,http://efityt672n.apps.bot-hosting.cloud/js_jsws/playlist.m3u8
+江苏卫视(4K),http://efityt672n.apps.bot-hosting.cloud/js_jsws4k/playlist.m3u8
+江苏城市,http://efityt672n.apps.bot-hosting.cloud/js_jscs/playlist.m3u8
+江苏综艺,http://efityt672n.apps.bot-hosting.cloud/js_jszy/playlist.m3u8
+江苏影视,http://efityt672n.apps.bot-hosting.cloud/js_jsys/playlist.m3u8
+江苏新闻,http://efityt672n.apps.bot-hosting.cloud/js_jsxw/playlist.m3u8
+江苏教育,http://efityt672n.apps.bot-hosting.cloud/js_jsjy/playlist.m3u8
+江苏体育休闲,http://efityt672n.apps.bot-hosting.cloud/js_jsxx/playlist.m3u8
+优漫卡通,http://efityt672n.apps.bot-hosting.cloud/js_ymkt/playlist.m3u8
+江苏国际,http://efityt672n.apps.bot-hosting.cloud/js_jsgj/playlist.m3u8
+东方卫视,http://efityt672n.apps.bot-hosting.cloud/sh_dongfang/playlist.m3u8
+新闻综合,http://efityt672n.apps.bot-hosting.cloud/sh_xinwen/playlist.m3u8
+第一财经,http://efityt672n.apps.bot-hosting.cloud/sh_diyicaijing/playlist.m3u8
+哈哈炫动,http://efityt672n.apps.bot-hosting.cloud/sh_hahaxuandong/playlist.m3u8
+五星体育,http://efityt672n.apps.bot-hosting.cloud/sh_wuxingtiyu/playlist.m3u8
+新纪实,http://efityt672n.apps.bot-hosting.cloud/sh_xinjishi/playlist.m3u8
+浙江卫视,http://efityt672n.apps.bot-hosting.cloud/zj_zhejiangweishi/playlist.m3u8
+钱江都市,http://efityt672n.apps.bot-hosting.cloud/zj_qianjiangdushi/playlist.m3u8
+教科影视,http://efityt672n.apps.bot-hosting.cloud/zj_jiaokeyingshi/playlist.m3u8
+民生休闲,http://efityt672n.apps.bot-hosting.cloud/zj_minshengxiuxian/playlist.m3u8
+新闻,http://efityt672n.apps.bot-hosting.cloud/zj_xinwen/playlist.m3u8
+少儿频道,http://efityt672n.apps.bot-hosting.cloud/zj_shaoerpindao/playlist.m3u8
+浙江国际,http://efityt672n.apps.bot-hosting.cloud/zj_guoji/playlist.m3u8
+之江纪录,http://efityt672n.apps.bot-hosting.cloud/zj_zhijiangjilu/playlist.m3u8
+山东卫视,http://efityt672n.apps.bot-hosting.cloud/sd_sdtv/playlist.m3u8
+齐鲁频道,http://efityt672n.apps.bot-hosting.cloud/sd_qlpd/playlist.m3u8
+体育频道,http://efityt672n.apps.bot-hosting.cloud/sd_typd/playlist.m3u8
+生活频道,http://efityt672n.apps.bot-hosting.cloud/sd_shpd/playlist.m3u8
+综艺频道,http://efityt672n.apps.bot-hosting.cloud/sd_zypd/playlist.m3u8
+农科频道,http://efityt672n.apps.bot-hosting.cloud/sd_nkpd/playlist.m3u8
+文旅频道,http://efityt672n.apps.bot-hosting.cloud/sd_yspd/playlist.m3u8
+少儿频道,http://efityt672n.apps.bot-hosting.cloud/sd_sepd/playlist.m3u8
+河北卫视,http://efityt672n.apps.bot-hosting.cloud/hb_hebeiweishi/playlist.m3u8
+经济生活,http://efityt672n.apps.bot-hosting.cloud/hb_jingjishenghuo/playlist.m3u8
+河北都市,http://efityt672n.apps.bot-hosting.cloud/hb_hebeidushi/playlist.m3u8
+文旅体育,http://efityt672n.apps.bot-hosting.cloud/hb_wenlvtiyu/playlist.m3u8
+少儿科教,http://efityt672n.apps.bot-hosting.cloud/hb_shaoerkejiao/playlist.m3u8
+三农频道,http://efityt672n.apps.bot-hosting.cloud/hb_sannongpindao/playlist.m3u8
 新闻频道,#genre#
 凤凰资讯,https://fh.fxtv.cc.cd/fhzx
 凤凰中文,https://fh.fxtv.cc.cd/fhzw
