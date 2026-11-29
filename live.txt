@@ -902,44 +902,44 @@ IPTV15音乐现场,http://221.220.133.111:8012/rtp/239.3.1.70:4120
 睛彩羽毛球,http://221.220.133.111:8012/rtp/239.3.1.127:8001
 睛彩广场舞,http://221.220.133.111:8012/rtp/239.3.1.128:8001
 稳定源·阿里云服,#genre#
-CCTV-1 综合,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=ec36aeaabef5f5a0372989e02dffe7&i=0
-CCTV-1 综合,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=ec36aeaabef5f5a0372989e02dffe7&i=1
-CCTV-2 财经,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=b98de26f55c421252d4b2b5f058629&i=0
-CCTV-2 财经,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=b98de26f55c421252d4b2b5f058629&i=1
-CCTV-3 综艺,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0b5e0cc123c24c08cd559bf94a67fe&i=0
-CCTV-3 综艺,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0b5e0cc123c24c08cd559bf94a67fe&i=1
-CCTV-4 中文国际,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=cc96f03b1816ac9ea21dd62d004c3a&i=0
-CCTV-4 中文国际,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=cc96f03b1816ac9ea21dd62d004c3a&i=1
-CCTV-5 体育,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=90480e7b05abd5e9cca26d0784d815&i=0
-CCTV-5 体育,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=90480e7b05abd5e9cca26d0784d815&i=1
-CCTV-5+ 体育赛事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=efa9eac341228e0ebd4a510af5038a&i=0
-CCTV-5+ 体育赛事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=efa9eac341228e0ebd4a510af5038a&i=1
-CCTV-6 电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=3ab9d445ab384bd6c5c7ac0336f7af&i=0
-CCTV-6 电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=3ab9d445ab384bd6c5c7ac0336f7af&i=1
-CCTV-7 国防军事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0ab4cbe9ec695cc0d1d5cde12594c5&i=0
-CCTV-7 国防军事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0ab4cbe9ec695cc0d1d5cde12594c5&i=1
-CCTV-8 电视剧,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=4df283324585f6b699b85232868e80&i=0
-CCTV-8 电视剧,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=4df283324585f6b699b85232868e80&i=1
-CCTV-9 纪录,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=7866145c2013495575c5bfdaf11da7&i=0
-CCTV-9 纪录,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=7866145c2013495575c5bfdaf11da7&i=1
-CCTV-10 科教,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0de234251b300b29ed8b1b10537cb4&i=0
-CCTV-10 科教,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0de234251b300b29ed8b1b10537cb4&i=1
-CCTV-11 戏曲,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=1acb02519a5cbcbe60a77bc35d7eb7&i=0
-CCTV-11 戏曲,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=1acb02519a5cbcbe60a77bc35d7eb7&i=1
-CCTV-12 社会与法,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=7cb4c94b35764b809494589c106c73&i=0
-CCTV-12 社会与法,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=7cb4c94b35764b809494589c106c73&i=1
-CCTV-13 新闻,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=4ffe0eeac2cf19e60437ac8bcb5983&i=0
-CCTV-13 新闻,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=4ffe0eeac2cf19e60437ac8bcb5983&i=1
-CCTV-14 少儿,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=fe607d140dd8e2953aa56b76a29232&i=0
-CCTV-14 少儿,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=fe607d140dd8e2953aa56b76a29232&i=1
-CCTV-15 音乐,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=d20741ebf44da7542200a1b6aaa6d4&i=0
-CCTV-15 音乐,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=d20741ebf44da7542200a1b6aaa6d4&i=1
-CCTV-17 农业农村,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=cb245b9afefd44361479867436d6f8&i=0
-CCTV-17 农业农村,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=cb245b9afefd44361479867436d6f8&i=1
-CCTV16,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=90dc4c2746275c8a9ba4a8f7ffbdf9
-CHC影迷电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=174d172699a249d4b99ceef3efbfb1
-CHC动作电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=844cdd2a70764080dc981c9389fb52
-CHC家庭影院,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=5f40231534bd377948bdb018504d41
+CCTV-1 综合,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=64c21fb774292dada52c8f0ba8f37a&i=0
+CCTV-1 综合,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=64c21fb774292dada52c8f0ba8f37a&i=1
+CCTV-2 财经,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=7445cf2db04e742b60a303f168948d&i=1
+CCTV-2 财经,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=7445cf2db04e742b60a303f168948d&i=0
+CCTV-3 综艺,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0db78892189a708c877660ea0330d5&i=1
+CCTV-3 综艺,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=0db78892189a708c877660ea0330d5&i=0
+CCTV-4 中文国际,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=c4b95902beabb1ec7d36c0db0e7915&i=1
+CCTV-4 中文国际,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=c4b95902beabb1ec7d36c0db0e7915&i=0
+CCTV-5 体育,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=545f22d66cbc635b80b92dad7eee02&i=1
+CCTV-5 体育,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=545f22d66cbc635b80b92dad7eee02&i=0
+CCTV-5+ 体育赛事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=fc48dbcf88b760308c52eb9e70c7e2&i=1
+CCTV-5+ 体育赛事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=fc48dbcf88b760308c52eb9e70c7e2&i=0
+CCTV-6 电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=faa41c83503d977fecddcdd8ef627a&i=1
+CCTV-6 电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=faa41c83503d977fecddcdd8ef627a&i=0
+CCTV-7 国防军事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=bbf9caf17071a59787d577cff06e08&i=0
+CCTV-7 国防军事,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=bbf9caf17071a59787d577cff06e08&i=1
+CCTV-8 电视剧,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=92cc8b71b9e3b9fc6989900a32214b&i=1
+CCTV-8 电视剧,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=92cc8b71b9e3b9fc6989900a32214b&i=0
+CCTV-9 纪录,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=1eeb2e0bd64138bd05c8cdff1b4e7b&i=1
+CCTV-9 纪录,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=1eeb2e0bd64138bd05c8cdff1b4e7b&i=0
+CCTV-10 科教,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=461bb55480cb0cfffaccabaffc31d1&i=1
+CCTV-10 科教,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=461bb55480cb0cfffaccabaffc31d1&i=0
+CCTV-11 戏曲,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=c4336cea6a8a52f9b4ee9152cf1438&i=1
+CCTV-11 戏曲,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=c4336cea6a8a52f9b4ee9152cf1438&i=0
+CCTV-12 社会与法,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=89e17d388ac29a6ce4d40f371e4fe0&i=1
+CCTV-12 社会与法,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=89e17d388ac29a6ce4d40f371e4fe0&i=0
+CCTV-13 新闻,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=68b7c5a27e179a4e4aa27ec479d42e&i=0
+CCTV-13 新闻,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=68b7c5a27e179a4e4aa27ec479d42e&i=1
+CCTV-14 少儿,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=202e42d08cfc8d7c169a963e28d981&i=1
+CCTV-14 少儿,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=202e42d08cfc8d7c169a963e28d981&i=0
+CCTV-15 音乐,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=68f6fe3d12486f95dba26570094ddd&i=1
+CCTV-15 音乐,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=68f6fe3d12486f95dba26570094ddd&i=0
+CCTV-17 农业农村,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6e62c632e239db1c39c55f90d2549d&i=1
+CCTV-17 农业农村,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=6e62c632e239db1c39c55f90d2549d&i=0
+CCTV16,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=8d43ba03a5e722f24777a0fe006020
+CHC影迷电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=561d0d88b6e5fbf4801b9c78af024e
+CHC动作电影,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=816f25ad6c1c02c82c120f11508a2f
+CHC家庭影院,http://smzb.bypbwxx.top/zhibo/lvdou/zhibojm.php?token=562d8f49b6154364d16d9fcef5a777
 央视频·央视网频,#genre#
 CCTV-1HD,http://45.192.97.170:8880/play/11770.m3u8
 CCTV-2HD,http://45.192.97.170:8880/play/11771.m3u8
