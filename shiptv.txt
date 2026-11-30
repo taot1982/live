@@ -6,7 +6,6 @@
 五星体育,http://58.38.21.24:4022/udp/233.18.204.58:5140
 五星体育,http://180.165.60.63:4022/udp/233.18.204.58:5140
 五星体育,http://47.99.202.156:8017/daili/wxtyhd.m3u8?v=1111vvw&line=0
-五星体育,http://118.248.156.76:8889/udp/233.18.204.58:5140
 东方影视,http://bobohome.ignorelist.com:20247/migu?id=617290047
 东方影视,http://47.99.202.156:8017/daili/shdsjhd.m3u8?v=1111vvw&line=0
 东方影视,http://47.99.202.156:8017/daili/shdsjhd.m3u8?v=1111vvw&line=1
