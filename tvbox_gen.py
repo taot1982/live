@@ -5,7 +5,9 @@ GitHub Actions 定时任务用：抓取上游 m3u 直播源 → 生成 TVBox / �
 
 特性：
   · 本次抓取没有「稳定源·阿里云服2」这一组时，自动沿用原文件里的这一组（位置也还原）
+  · 【新增】所有含「组播」命名的分组强制保留；本次抓不到组播分组时，自动继承上一次的组播分组
   · 抓取/解析失败不写文件，仓库里保留上一版好数据
+  · 组播分组不再后置排序，按上游原始顺序
 """
 
 import argparse
@@ -25,6 +27,8 @@ DROP_GROUP_KEYWORDS = {"咪咕·体育"}
 
 # 上游随机不下发这个组（同一地址连抓 5 次常有 3 次没有），本次缺了就沿用原文件里的
 CARRY_OVER_KEYWORDS = ("稳定源",)
+# 新增：组播关键词，缺了自动继承
+MULTICAST_KEYWORD = "组播"
 
 
 def fetch(url, timeout=25, proxy=None):
@@ -83,18 +87,25 @@ def dedup(items):
     return out
 
 
+# 移除原来组播挪到末尾的reorder，直接返回原顺序
 def reorder(items):
-    return [i for i in items if "组播" not in i["group"]] + \
-           [i for i in items if "组播" in i["group"]]
+    return items
 
 
 def to_txt(items):
-    out, gm = [], {}
+    out, gm = {}, []
     for i in items:
         gm.setdefault(i["group"], []).append(i)
-    for g, lst in gm.items():
+    # 维持分组出现原始顺序
+    group_order = []
+    seen_g = set()
+    for i in items:
+        if i["group"] not in seen_g:
+            seen_g.add(i["group"])
+            group_order.append(i["group"])
+    for g in group_order:
         out.append(f"{g},#genre#")
-        out += [f"{i['name']},{i['url']}" for i in lst]
+        out += [f"{i['name']},{i['url']}" for i in gm[g]]
     return "\n".join(out) + "\n"
 
 
@@ -122,24 +133,46 @@ def read_txt_groups(path):
     return groups
 
 
-def carry_over(items, path):
-    """本次没有的关键分组，从原文件补回来（按原文件里的位置插回）"""
-    prev = read_txt_groups(path)
+def carry_over_stable(items, prev_groups):
+    """继承稳定源分组"""
     have = {i["group"] for i in items}
     order = [i["group"] for i in items]
-    for idx, g in enumerate(prev):
+    new_items = items.copy()
+    for idx, g in enumerate(prev_groups):
         name = g["group"]
         if name in have or not g["items"]:
             continue
         if not any(k in name for k in CARRY_OVER_KEYWORDS):
             continue
         pos = min(idx, len(order)) if order else 0
-        items[pos:pos] = [{"group": name, "name": n, "url": u} for n, u in g["items"]]
+        insert_list = [{"group": name, "name": n, "url": u} for n, u in g["items"]]
+        new_items[pos:pos] = insert_list
         order.insert(pos, name)
         have.add(name)
-        print(f"[CARRY] 本次上游没有下发「{name}」，已沿用原文件里的 {len(g['items'])} 条源",
+        print(f"[CARRY稳定源] 本次上游没有下发「{name}」，已沿用原文件里的 {len(g['items'])} 条源",
               file=sys.stderr)
-    return items
+    return new_items
+
+
+def carry_over_multicast(items, prev_groups):
+    """继承组播分组：本次不存在的组播分组，从旧文件补回"""
+    have_groups = {i["group"] for i in items}
+    order = [i["group"] for i in items]
+    new_items = items.copy()
+    for idx, g in enumerate(prev_groups):
+        gname = g["group"]
+        if gname in have_groups or not g["items"]:
+            continue
+        if MULTICAST_KEYWORD not in gname:
+            continue
+        pos = min(idx, len(order)) if order else 0
+        insert_list = [{"group": gname, "name": n, "url": u} for n, u in g["items"]]
+        new_items[pos:pos] = insert_list
+        order.insert(pos, gname)
+        have_groups.add(gname)
+        print(f"[CARRY组播] 本次上游没有下发「{gname}」，已沿用原文件里的 {len(g['items'])} 条源",
+              file=sys.stderr)
+    return new_items
 
 
 def write(path, text):
@@ -155,11 +188,12 @@ def main():
     ap.add_argument("--proxy", default=os.environ.get("SOURCE_PROXY", ""))
     ap.add_argument("--out", default=".")
     ap.add_argument("--file", default=OUT_NAME)
+    # --no-multicast 保留参数入口，但内部不再生效，防止旧 workflow 报错
     ap.add_argument("--no-multicast", action="store_true")
     args = ap.parse_args()
 
-    os.makedirs(args.out, exist_ok=True)
     out_path = os.path.join(args.out, args.file)
+    prev_groups = read_txt_groups(out_path)
 
     try:
         text = fetch(args.url, proxy=args.proxy or None)
@@ -172,11 +206,10 @@ def main():
         print("[ERROR] 解析结果为空，上游格式可能变了", file=sys.stderr)
         return 1
 
-    # 缺组沿用：必须在筛组播之前做，这样沿用的是原文件里已经处理过的成品
-    items = dedup(carry_over(items, out_path))
+    # 先后继承：稳定源 → 组播
+    items = dedup(carry_over_stable(items, prev_groups))
+    items = dedup(carry_over_multicast(items, prev_groups))
 
-    if args.no_multicast:
-        items = [i for i in items if "组播" not in i["group"]]
     items = reorder(items)
 
     write(out_path, to_txt(items))
@@ -186,12 +219,14 @@ def main():
     for i in items:
         gm[i["group"]] = gm.get(i["group"], 0) + 1
     stable = sum(n for g, n in gm.items() if "稳定源" in g)
+    multicast = sum(n for g, n in gm.items() if MULTICAST_KEYWORD in g)
 
     print(
         f"更新时间：{ts} (UTC+8)\n"
         f"频道数：{len(items)}\n"
         f"分组数：{len(gm)}\n"
         f"稳定源：{'%d 个频道' % stable if stable else '无（原文件里也没有）'}\n"
+        f"组播源：{'%d 个频道' % multicast if multicast else '无（原文件里也没有）'}\n"
         f"输出：{out_path}"
     )
     return 0
