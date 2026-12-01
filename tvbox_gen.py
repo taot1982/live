@@ -8,6 +8,7 @@ GitHub Actions 定时任务用：抓取上游 m3u 直播源 → 生成 TVBox / �
   · 所有含「组播」命名的分组强制保留；本次抓不到组播分组时，自动继承上一次的组播分组
   · 抓取/解析失败不写文件，仓库里保留上一版好数据
   · 组播分组不再后置排序，按上游原始顺序
+  · 【修改】全部继承完成后全局一次性去重，彻底消除重复源
 """
 
 import argparse
@@ -84,6 +85,7 @@ def dedup(items):
             continue
         seen.add(k)
         out.append(i)
+    print(f"[去重统计] 去重前：{len(items)} 条，去重后：{len(out)} 条")
     return out
 
 
@@ -202,14 +204,17 @@ def main():
         print(f"[ERROR] 抓取上游失败：{e}", file=sys.stderr)
         return 1
 
-    items = dedup(parse_m3u(text))
+    items = parse_m3u(text)
     if not items:
         print("[ERROR] 解析结果为空，上游格式可能变了", file=sys.stderr)
         return 1
 
-    # 先后继承：稳定源 → 组播
-    items = dedup(carry_over_stable(items, prev_groups))
-    items = dedup(carry_over_multicast(items, prev_groups))
+    # 先后继承：稳定源 → 组播，中间不去重！
+    items = carry_over_stable(items, prev_groups)
+    items = carry_over_multicast(items, prev_groups)
+
+    # ✅ 全部继承完成，最后一次性全局去重
+    items = dedup(items)
 
     items = reorder(items)
 
