@@ -4,8 +4,8 @@
 GitHub Actions 定时任务用：抓取上游 m3u 直播源 → 生成 TVBox / 影视仓 用的 live_tvbox.txt
 
 特性：
-  · 本次抓取没有「稳定源·阿里云服2」这一组时，自动沿用原文件里的这一组（位置也还原）
-  · 【新增】所有含「组播」命名的分组强制保留；本次抓不到组播分组时，自动继承上一次的组播分组
+  · 本次抓取没有「稳定源」分组时，自动沿用原文件里的这一组（位置也还原）
+  · 所有含「组播」命名的分组强制保留；本次抓不到组播分组时，自动继承上一次的组播分组
   · 抓取/解析失败不写文件，仓库里保留上一版好数据
   · 组播分组不再后置排序，按上游原始顺序
 """
@@ -93,7 +93,7 @@ def reorder(items):
 
 
 def to_txt(items):
-    out, gm = {}, []
+    gm = {}
     for i in items:
         gm.setdefault(i["group"], []).append(i)
     # 维持分组出现原始顺序
@@ -103,6 +103,7 @@ def to_txt(items):
         if i["group"] not in seen_g:
             seen_g.add(i["group"])
             group_order.append(i["group"])
+    out = []
     for g in group_order:
         out.append(f"{g},#genre#")
         out += [f"{i['name']},{i['url']}" for i in gm[g]]
