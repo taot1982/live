@@ -4,6 +4,7 @@
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
 """
+import argparse
 import json
 import os
 import re
@@ -173,7 +174,7 @@ def read_lines(file_path):
             return None
     print(f"⚠️ {file_path} 编码无法识别（试过 utf-8 / gb18030）")
     return None
-    
+
 def is_noise(line_strip):
     """三类噪声行：更新时间、#by、#节目数量"""
     if "更新时间" in line_strip:
@@ -960,4 +961,116 @@ def merge_zhibo_into_stable(lines, current_tag=None):
     同名频道：新源测速后接在原有源后面（原有源顺序不动，只剔不通的）
     新频道 ：追加
     """
+    pool = collect_zhibo_pool()
+    if not pool:
+        return lines
 
+    # 找到稳定源·阿里云服分组区间
+    target_name = ZB_EXTRA_TARGET
+    ranges, start = [], None
+    for i, l in enumerate(lines):
+        s = l.strip()
+        if not s.endswith(",#genre#"):
+            continue
+        if start is not None:
+            ranges.append((start, i))
+            start = None
+        if s[: -len(",#genre#")] == target_name:
+            start = i
+    if start is not None:
+        ranges.append((start, len(lines)))
+
+    if not ranges:
+        print(f"⚠️ 没有找到目标分组【{target_name}】，跳过咪咕源合并")
+        return lines
+
+    # 收集该分组现有频道
+    exist_map = {}
+    for gs, ge in ranges:
+        for i in range(gs + 1, ge):
+            s = lines[i].strip()
+            if "," not in s:
+                continue
+            name, url = s.split(",", 1)
+            name, url = name.strip(), url.strip()
+            if not url.lower().startswith("http"):
+                continue
+            k = ch_key(name)
+            exist_map.setdefault(k, []).append((name, url))
+
+    add_rows = []
+    new_url_set = set()
+    urls_to_probe = set()
+    for k, cand_list in pool.items():
+        if k in exist_map:
+            # 同名频道，追加新源，去重
+            exist_urls = {u for _, u in exist_map[k]}
+            for n, u in cand_list:
+                if u not in exist_urls and u not in new_url_set:
+                    add_rows.append(f"{n},{u}")
+                    new_url_set.add(u)
+                    urls_to_probe.add(u)
+        else:
+            # 全新频道直接追加
+            for n, u in cand_list:
+                if u not in new_url_set:
+                    add_rows.append(f"{n},{u}")
+                    new_url_set.add(u)
+                    urls_to_probe.add(u)
+
+    if not add_rows:
+        print("✅ 央视咪咕源：没有新增频道源")
+        return lines
+
+    # 测速新增的咪咕源
+    print(f"央视咪咕新增 {len(add_rows)} 条源，开始测速")
+    speed_res = probe_all(sorted(urls_to_probe))
+    save_speed_report(current_tag, speed_res)
+
+    # 过滤掉测速不通的
+    ok_add = []
+    for line in add_rows:
+        _, u = line.split(",",1)
+        if speed_res.get(u) is not None:
+            ok_add.append(line)
+    print(f"央视咪咕测速后保留 {len(ok_add)} 条可用源，追加到【{target_name}】末尾")
+
+    # 回填到最后一个稳定源分组末尾
+    gs, ge = ranges[-1]
+    out = lines[:ge] + ok_add + lines[ge:]
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="仅诊断 live_tvbox.txt 分组，不生成 live.txt")
+    parser.add_argument("--net", choices=["dx","lt"], default="", help="测速线路 dx=上海电信 / lt=上海联通")
+    args = parser.parse_args()
+
+    if args.check:
+        check_tvbox_groups(TVBOX_FILE)
+        return
+
+    global _CURRENT_PROXY
+    if args.net:
+        _CURRENT_PROXY = SPEED_PROXY.get(args.net, "")
+        print(f"✅ 测速线路：{SPEED_NET_TAGS[args.net]}，代理：{_CURRENT_PROXY or '无'}")
+
+    final = []
+
+    # 1. live_tvbox.txt 白名单三组（稳定源优先兜底）
+    final.extend(extract_cctv_migu(TVBOX_FILE))
+    # 2. ZB.TXT（剔除指定分组）
+    final.extend(filter_zb(ZB_FILE))
+    # 3. iptv.txt
+    final.extend(filter_all_lines(IPTV_FILE))
+    # 4. iptasd.txt 东方有线 + 4K/轮播
+    orient, fourk = extract_oriental_and_4k(IPASD_FILE)
+    final.extend(orient)
+    final.extend(fourk)
+    # 5. 上海频道 shiptv.txt
+    final.extend(extract_shanghai(SHIPTV_FILE))
+    # 6. 贵州电信高清央视卫视
+    final.extend(extract_gaoqing_cctv())
+
+    # 7. 跨组匹配 + 测速排序（地方组播并入央视频道、卫视频道）
