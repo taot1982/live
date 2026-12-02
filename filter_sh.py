@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-exit()  # 新增这一行，暂停脚本，直接退出
+ENABLE = False # 新增这一行，暂停脚本，直接退出
 from datetime import datetime
 
 INPUT_FILE = "iptasd.txt"
@@ -41,5 +41,5 @@ def main():
             f.write(l + "\n")
     print(f"✅ 完成，已输出 {OUTPUT_FILE}，更新时间：{now_time}")
 
-＃if __name__ == "__main__":
-＃   main()
+# if __name__ == "__main__":
+#    main()
