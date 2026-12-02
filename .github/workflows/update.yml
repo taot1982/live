@@ -38,10 +38,6 @@ jobs:
             echo "run_filter=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Run filter_sh.py（仅iptasd.txt改动时执行）
-        if: steps.check_iptasd.outputs.run_filter == 'true'
-        run: python3 filter_sh.py
-
       - name: Run merge.py
         run: |
           echo "=== Starting merge.py ==="
