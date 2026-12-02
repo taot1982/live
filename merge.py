@@ -1216,31 +1216,29 @@ def main():
 
     # 输出前把「央视频道 / 卫视频道」改成「备用·央视频道 / 备用·卫视频道」
     final = apply_group_rename(final)
-
-    # 输出前把「央视频道 / 卫视频道」改成「备用·央视频道 / 备用·卫视频道」
-    final = apply_group_rename(final)
-
-    # 备用·央视频道、备用·卫视频道 分组内去重，保留原始顺序
+    
+    # ============ 在这里插入下面这段去重代码 ============
     out = []
     seen = set()
     current_group = None
     for line in final:
-        line = line.strip()
-        if not line:
+        l = line.strip()
+        if not l:
             out.append(line)
             continue
-        if "#genre#" in line:
-            current_group = line
+        if "#genre#" in l:
+            current_group = l
             out.append(line)
             seen.clear()
             continue
         if current_group in ("备用·央视频道,#genre#", "备用·卫视频道,#genre#"):
-            if line not in seen:
-                seen.add(line)
+            if l not in seen:
+                seen.add(l)
                 out.append(line)
         else:
             out.append(line)
     final = out
+    # ==============================================
 
 with open(OUTPUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(final) + "\n")
