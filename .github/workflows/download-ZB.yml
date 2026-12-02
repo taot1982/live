@@ -28,28 +28,12 @@ jobs:
       - name: 提取5GTV区块、改名港台频道，插入新闻频道前面
         run: |
           GEN="#genre#"
-          awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB.TXT > block_ht.tmp
+          awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB.TXT > block.tmp
           sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
-          sed -i 's/5GTV/港台频道/' block_ht.tmp
-          awk -v g="$GEN" '/新闻频道/ { system("cat block_ht.tmp"); print; next } 1' ZB.TXT > out.tmp
+          sed -i 's/5GTV/港台频道/' block.tmp
+          awk -v g="$GEN" '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
           mv out.tmp ZB.TXT
-          rm -f block_ht.tmp
-
-      - name: 处理湖南频道组 → 保留刘德华电影及之后，重命名为电影频道，移到港台频道后面
-        run: |
-          GEN="#genre#"
-          # 1. 提取【湖南频道组】整个区块
-          awk -v g="$GEN" '/湖南频道组/, $0 == g {print}' ZB.TXT > block_dy.tmp
-          # 2. 在这个区块里，只保留 "刘德华电影频道" 以及它之后内容，删掉前面所有行
-          awk '/刘德华电影频道/,0' block_dy.tmp > block_dy_filter.tmp
-          # 3. 分组标题替换：湖南频道组 → 电影频道
-          sed -i 's/湖南频道组/电影频道/' block_dy_filter.tmp
-          # 4. 删除原文件里旧的湖南频道组区块
-          sed -i '/湖南频道组/,/$GEN/{ /$GEN/!d }' ZB.TXT
-          # 5. 在【港台频道】区块末尾插入【电影频道】区块
-          awk -v g="$GEN" '/港台频道/, $0 == g { buf=buf $0 "\n"; if ($0==g) { print buf; system("cat block_dy_filter.tmp"); buf="" } next } 1' ZB.TXT > out.tmp
-          mv out.tmp ZB.TXT
-          rm -f block_dy.tmp block_dy_filter.tmp
+          rm -f block.tmp
 
       - name: Commit & Push file
         run: |
