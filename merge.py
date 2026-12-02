@@ -68,12 +68,13 @@ SPORT_URL = "https://raw.githubusercontent.com/fleung49/star/refs/heads/main/cat
 SPORT_TARGET_GROUP = "😎cloudcdn Mix"
 SPORT_NEW_GROUP = "体育大全"
 
-# ========== 测速参数 ==========
-SPEED_TIMEOUT = 6.0
-SPEED_WORKERS = 32
-SPEED_PER_HOST = 4
-SPEED_HOST_CONCURRENCY = 8
-SPEED_UA = "okhttp/6.0"
+# ========== 测速参数【优化提速版】 ==========
+SPEED_TIMEOUT = 4.0          # 原6.0，超时缩短，卡死等待变少
+SPEED_WORKERS = 48          # 全局线程池放大
+SPEED_PER_HOST = 6          # 单域名并发上限提高
+SPEED_HOST_CONCURRENCY = 12 # host分组并发提高
+SPEED_RETRY = 1             # 重试从2 → 1，失败不二次探测（提速最明显）
+SPEED_PROBE_BYTES = 512     # 原2048，只取前512字节判断有效性，减少流量+延迟
 SPEED_DROP_DEAD = True
 SPEED_DROP_DEAD_CHANNEL = True
 SPEED_REPORT_DIR = "speed_reports"
