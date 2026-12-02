@@ -1240,7 +1240,7 @@ def main():
     final = out
     # ==============================================
 
-with open(OUTPUT, "w", encoding="utf-8", newline="\n") as f:
+    with open(OUTPUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(final) + "\n")
 
     print(f"\n✅ 合并完成！总条数：{len(final)}")
