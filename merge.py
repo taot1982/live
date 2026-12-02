@@ -1218,7 +1218,11 @@ def main():
     final = apply_group_rename(final)
 
     # ========= 新增：备用·央视频道、备用·卫视频道 内部去重，保留原有顺序 =========
-    def dedup_cctv_weishi(input_lines):
+# 输出前把「央视频道 / 卫视频道」改成「备用·央视频道 / 备用·卫视频道」
+final = apply_group_rename(final)
+
+# ========= 新增：备用·央视频道、备用·卫视频道 内部去重，保留原有顺序 =========
+def dedup_cctv_weishi(input_lines):
     out = []
     seen = set()
     current_group = None
