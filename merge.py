@@ -1039,7 +1039,7 @@ def merge_zhibo_into_stable(lines, current_tag=None):
         reports[current_tag] = speeds
 
     def alive(u):
-        return score_of(u, speeds, reports, current_tag) is not None
+        return u in speeds and speeds[u] > 0
 
     def cost(u):
         return score_of(u, speeds, reports, current_tag)
