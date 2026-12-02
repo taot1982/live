@@ -1074,3 +1074,20 @@ def main():
     final.extend(extract_gaoqing_cctv())
 
     # 7. 跨组匹配 + 测速排序（地方组播并入央视频道、卫视频道）
+    final = match_and_speed_sort(final, current_tag=args.net)
+
+    # 8. zhibo.txt 央视咪咕源并入稳定源分组
+    final = merge_zhibo_into_stable(final, current_tag=args.net)
+
+    # 9. 写入最终 live.txt
+    out_path = OUTPUT
+    try:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(final) + "\n")
+        print(f"✅ 成功生成 {out_path}，一共 {len(final)} 行")
+    except Exception as e:
+        print(f"❌ 写入 {out_path} 失败：{e}")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
