@@ -24,13 +24,28 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check if iptasd.txt changed
+        id: check_iptasd
+        run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            if git diff --name-only HEAD^ HEAD | grep -q 'iptasd.txt'; then
+              echo "run_filter=true" >> $GITHUB_OUTPUT
+            else
+              echo "run_filter=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "run_filter=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run filter_sh.py（仅iptasd.txt改动时执行）
+        if: steps.check_iptasd.outputs.run_filter == 'true'
+        run: python3 filter_sh.py
+
       - name: Run merge.py
         run: |
-          echo "=== Starting merge.py ==="
-          pwd
-          ls -la
+          echo "=== Start merge.py ==="
           python3 merge.py
-          echo "=== merge finished, list files ==="
+          echo "=== merge done ==="
           ls -la
 
       - name: Commit & Push result
