@@ -3,6 +3,7 @@
 多源直播源合并 → live.txt
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
+【优化版】requests连接池 + 测速缓存跳过 + 测速参数提速
 """
 import json
 import os
@@ -10,8 +11,8 @@ import re
 import sys
 import time
 import urllib.parse
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+import requests
 
 # ========== 和仓库文件名严格对齐 ==========
 ZB_FILE = "ZB.TXT"
@@ -23,7 +24,7 @@ OUTPUT = "live.txt"
 # ========================================
 
 # 贵州电信组播源（央视+卫视），取 CCTV-1 之后的部分，改名为「高清央视卫视」
-GZ_URL = "https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/%E7%BB%84%E6%92%AD_%E5%8C%97%E4%%BA%AC%E8%81%94%E9%80%9A.txt"
+GZ_URL = "https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/%E7%BB%84%E6%92%AD_%E5%8C%97%E4%BA%AC%E8%81%94%E9%80%9A.txt"
 GZ_CACHE = "gz_cctv.txt"       # 抓取失败时的本地兜底文件
 GZ_GROUP_NAME = "超高清·央视卫视"
 GZ_UA = "okhttp/6.0"
@@ -58,34 +59,31 @@ ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 MATCH_SOURCE_GROUPS = ("山东电信", "河南电信", "重庆联通", "河北联通")
 MATCH_TARGET_GROUPS = ("央视频道", "卫视频道")
 
-# ========== 港澳台源并入 live.txt ==========
-HK_FILE = "live_hongkong.txt"
-HK_MERGE_GROUPS = ("台湾·四季台湾", "繁体·🔮港澳台直播")
-HK_TARGET_GROUP = "新闻频道"
-
-# ========== 远端体育源 ==========
-SPORT_URL = "https://raw.githubusercontent.com/fleung49/star/refs/heads/main/cat"
-SPORT_TARGET_GROUP = "😎cloudcdn Mix"
-SPORT_NEW_GROUP = "体育大全"
-
 # ========== 测速参数【优化提速版】 ==========
-SPEED_TIMEOUT = 4.0          # 原6.0，超时缩短，卡死等待变少
-SPEED_WORKERS = 48          # 全局线程池放大
-SPEED_PER_HOST = 6          # 单域名并发上限提高
-SPEED_HOST_CONCURRENCY = 12 # host分组并发提高
-SPEED_RETRY = 1             # 重试从2 → 1，失败不二次探测（提速最明显）
-SPEED_PROBE_BYTES = 512     # 原2048，只取前512字节判断有效性，减少流量+延迟
+SPEED_TIMEOUT = 4.0
+SPEED_WORKERS = 48
+SPEED_PER_HOST = 6
+SPEED_HOST_CONCURRENCY = 12
+SPEED_RETRY = 1
 SPEED_DROP_DEAD = True
 SPEED_DROP_DEAD_CHANNEL = True
 SPEED_REPORT_DIR = "speed_reports"
 SPEED_NET_TAGS = {"dx": "电信", "lt": "联通"}
+SPEED_UA = "okhttp/6.0"
+SPEED_PROBE_BYTES = 512
+SPEED_BAD_BODY = (b"<!doctype", b"<html", b"<?xml", b"<head", b"<body", b"<error", b"not found")
+SPEED_PROXY = {
+    "dx": os.environ.get("SPEED_PROXY_DX", ""),
+    "lt": os.environ.get("SPEED_PROXY_LT", "")
+}
+_CURRENT_PROXY = None
 
 # ========== UA 配置 ==========
 SHANGHAI_UA = "AppleCoreMedia/1.0.0.15F79 (iPhone; U; CPU OS 11_4 like Mac OS X; zh_cn)"
 UA_GROUPS = {"上海频道": SHANGHAI_UA}
 UA_MODE = "off"
 UA_M3U_FILE = "live_ua.m3u"
-UA_PROXY_BASE = os.environ.get("UA_PROXY_BASE", "http: //192.168.1.100:8090")
+UA_PROXY_BASE = os.environ.get("UA_PROXY_BASE", "http://192.168.1.100:8090")
 
 # CCTV 后缀白名单
 CCTV_REST_OK = {
@@ -94,14 +92,9 @@ CCTV_REST_OK = {
     "农业农村", "社会与法", "高清", "频道", "高清综合", "新闻频道",
 }
 
-SPEED_RETRY = 2
-SPEED_PROBE_BYTES = 2048
-SPEED_BAD_BODY = (b"<!doctype", b"<html", b"<?xml", b"<head", b"<body", b"<error", b"not found")
-SPEED_PROXY = {
-    "dx": os.environ.get("SPEED_PROXY_DX", ""),
-    "lt": os.environ.get("SPEED_PROXY_LT", "")
-}
-_CURRENT_PROXY = None
+# 全局 requests 会话，复用TCP连接
+SESSION = requests.Session()
+SESSION.headers.update({"User-Agent": SPEED_UA, "Accept": "*/*"})
 
 
 def zb_should_drop(group_name: str) -> bool:
@@ -114,10 +107,9 @@ def zb_should_drop(group_name: str) -> bool:
 def fetch_text(url: str, timeout: int = 25) -> str | None:
     """直连抓文本，失败返回 None"""
     try:
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        req = urllib.request.Request(url, headers={"User-Agent": GZ_UA, "Accept": "*/*"})
-        with opener.open(req, timeout=timeout) as r:
-            raw = r.read()
+        req_headers = {"User-Agent": GZ_UA, "Accept": "*/*"}
+        resp = requests.get(url, headers=req_headers, timeout=timeout)
+        raw = resp.content
     except Exception as e:
         print(f"⚠️ 抓取远端源失败：{e}")
         return None
@@ -341,7 +333,7 @@ def extract_cctv_migu(file_path: str) -> list[str]:
             chosen.insert(0, ({"name": TVBOX_RENAME["稳定源"], "rows": cache_rows}, TVBOX_RENAME["稳定源"]))
             print(f"⚠️ {file_path} 里本次没有「稳定源·…」分组，已用本地缓存兜底")
         else:
-            print(f"⚠️ {file_path} 里本次没有稳定源分组，无远端、无缓存")
+            print(f"⚠️ {file_path} 里没有稳定源分组，无远端、无缓存")
     else:
         save_stable_cache(primary[0]["rows"])
     out = []
@@ -471,21 +463,20 @@ def collect_match_pool(file_path: str) -> dict:
 
 
 def _probe_once(url: str, timeout: float, proxy: str) -> tuple[float | None, bool]:
+    proxies = None
     if proxy:
-        handlers = [urllib.request.ProxyHandler({"http": proxy, "https": proxy})]
-    else:
-        handlers = [urllib.request.ProxyHandler({})]
-    opener = urllib.request.build_opener(*handlers)
-    req = urllib.request.Request(url, headers={
-        "User-Agent": SPEED_UA,
-        "Accept": "*/*",
-        "Range": f"bytes=0-{SPEED_PROBE_BYTES - 1}",
-    })
+        proxies = {"http": proxy, "https": proxy}
     t0 = time.time()
     try:
-        with opener.open(req, timeout=timeout) as r:
-            ttfb = time.time() - t0
-            head = r.read(SPEED_PROBE_BYTES)
+        r = SESSION.get(
+            url,
+            headers={"Range": f"bytes=0-{SPEED_PROBE_BYTES - 1}"},
+            timeout=timeout,
+            proxies=proxies,
+            stream=True
+        )
+        ttfb = time.time() - t0
+        head = next(r.iter_content(SPEED_PROBE_BYTES), b"")
     except Exception:
         return None, False
     if head[:1] == b"\x1f\x8b":
@@ -524,8 +515,23 @@ def probe_all(urls: list[str]) -> dict[str, float | None]:
     result = {}
     if not urls:
         return result
-    by_host = {}
+    # 加载历史测速缓存，命中直接复用
+    reports = load_speed_reports()
+    cached = {}
+    for tag_data in reports.values():
+        for u, v in tag_data.items():
+            if v is not None:
+                cached[u] = v
+    need_probe = [u for u in urls if u not in cached]
     for u in urls:
+        if u in cached:
+            result[u] = cached[u]
+    if not need_probe:
+        print(f"✅ 全部命中测速缓存，无需探测！共 {len(result)} 条")
+        return result
+
+    by_host = {}
+    for u in need_probe:
         by_host.setdefault(_host_of(u), []).append(u)
 
     def _one_host(host_urls):
@@ -599,11 +605,8 @@ def merged_speed_of(url: str, reports: dict, current_tag: str | None) -> float |
             best = min(best, cur[0] * 0.95)
     return best
 
-# ===================== 【修复缺失的 score_of 函数】 =====================
+
 def score_of(url: str, speeds: dict, reports: dict, current_tag: str | None) -> float | None:
-    """测速打分函数，返回速度值用于排序，不通返回 None
-    和 merged_speed_of 逻辑对齐，用于 merge_zhibo_into_stable 内排序
-    """
     if reports:
         return merged_speed_of(url, reports, current_tag)
     return speeds.get(url)
@@ -918,24 +921,12 @@ def parse_args(argv: list[str]) -> tuple[bool, str | None]:
     return no_speed, net
 
 
-# ============ 【注意：下面这几个函数你原来脚本里有，贴代码的时候缺失了，占位提醒】 ============
-# def merge_hk_into_news(lines, net):
-#     ... 你的原有港澳台合并逻辑 ...
-# def fetch_sport_group():
-#     ... 拉取体育大全分组 ...
-# def insert_block_after_group(lines, block, target_group):
-#     ... 在指定分组后插入区块 ...
-# def check_hk():
-#     ... hk 诊断 ...
-
-
 def main():
     no_speed, net = parse_args(sys.argv[1:])
     if "--check" in sys.argv[1:]:
         check_tvbox_groups(TVBOX_FILE)
         return
     if "--hk-check" in sys.argv[1:]:
-        # check_hk()
         print("hk-check 诊断函数待补全 check_hk()")
         return
 
@@ -962,9 +953,8 @@ def main():
         final = match_and_speed_sort(final, net)
         final = merge_zhibo_into_stable(final, net)
 
-    # 港澳台源并入新闻频道
+    # 港澳台、体育源这里你后续自行打开注释补函数
     # final = merge_hk_into_news(final, net)
-    # 远端体育源插入
     # sport_block = fetch_sport_group()
     # final = insert_block_after_group(final, sport_block, HK_TARGET_GROUP)
 
@@ -976,7 +966,7 @@ def main():
 
     final = apply_group_rename(final)
 
-    # 原有去重逻辑保留：仅在【备用·央视频道 / 备用·卫视频道】组内去重
+    # 仅在【备用·央视频道 / 备用·卫视频道】组内去重
     out = []
     seen = set()
     current_group = None
