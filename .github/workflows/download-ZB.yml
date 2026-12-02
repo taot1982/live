@@ -23,6 +23,8 @@ jobs:
           sed -i '/湖南电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
           sed -i '/STV-体育/,/#genre#/{ /#genre#/!d }' ZB.TXT
           sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/新闻频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
 
       - name: 提取5GTV区块、改名港台频道，插入新闻频道前面
         run: |
