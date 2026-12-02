@@ -954,9 +954,10 @@ def collect_zhibo_pool():
           f"{sum(len(v) for v in pool.values())} 条源")
     return pool
 
-
 def merge_zhibo_into_stable(lines, current_tag=None):
     """
     zhibo.txt「央视咪咕」→ live.txt「稳定源·阿里云服」：
-      同名频道：新源测速后接在原有源后面（原有源顺序不动，只剔不通的）
-      新频道  ：追加
+    同名频道：新源测速后接在原有源后面（原有源顺序不动，只剔不通的）
+    新频道 ：追加
+    """
+
