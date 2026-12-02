@@ -27,6 +27,8 @@ jobs:
       - name: Run merge.py
         run: |
           echo "=== Starting merge.py ==="
+          pwd
+          ls -la
           python3 merge.py
           echo "=== merge finished, list files ==="
           ls -la
