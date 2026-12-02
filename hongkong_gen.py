@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+exit()  # 新增这一行，暂停脚本，直接退出
 """
 抓取港澳台上游 m3u → 生成 TVBox / 影视仓 用的 live_hongkong.txt
 
