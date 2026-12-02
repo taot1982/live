@@ -2,7 +2,7 @@ name: Download ZB.TXT
 on:
   workflow_dispatch:  # 手动触发
   schedule:
-    - cron: '0 */4 * * *' # UTC时间每12小时自动运行
+    - cron: '0 */4 * * *' # UTC时间 每4小时自动运行
 
 jobs:
   download_job:
@@ -16,6 +16,15 @@ jobs:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
         run: |
           curl -fsSL -m 20 "${ZB_TARGET_URL}" -o ZB.TXT
+
+      - name: 删除广东电信组播、湖南电信组播分组
+        run: |
+          # 删掉包含【广东电信组播】、【湖南电信组播】整行以及后面直到下一个#分组之前所有行（TVBox txt格式）
+          # TVBox格式示例：#genre#
+          # 广东电信组播
+          # url
+          sed -i '/广东电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/湖南电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
 
       - name: Commit & Push file
         run: |
