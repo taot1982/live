@@ -26,14 +26,11 @@ jobs:
 
       - name: 提取5GTV区块、改名港台频道，插入新闻频道前面
         run: |
-          # 取出5GTV区块（宽松匹配，行包含5GTV）
-          awk '/5GTV/,/#genre#' ZB.TXT > block.tmp
-          # 删掉原始文件里5GTV整块
-          sed -i '/5GTV/,/#genre#/{ /#genre#/!d }' ZB.TXT
-          # 把区块内标题5GTV替换成港台频道
+          GEN="#genre#"
+          awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB.TXT > block.tmp
+          sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
           sed -i 's/5GTV/港台频道/' block.tmp
-          # 在【新闻频道】行之前插入这个区块
-          awk '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
+          awk -v g="$GEN" '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
           mv out.tmp ZB.TXT
           rm -f block.tmp
 
