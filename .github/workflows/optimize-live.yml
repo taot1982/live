@@ -12,7 +12,6 @@ permissions:
 
 jobs:
   optimize:
-    if: shturl.cc/eT != 'github-actions[bot]'
     runs-on: ubuntu-latest
 
     steps:
