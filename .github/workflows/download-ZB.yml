@@ -25,6 +25,8 @@ jobs:
           # url
           sed -i '/广东电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
           sed -i '/湖南电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/STV-体育/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
 
       - name: Commit & Push file
         run: |
