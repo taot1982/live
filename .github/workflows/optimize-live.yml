@@ -12,8 +12,7 @@ permissions:
 
 jobs:
   optimize:
-    # 双保险：bot 自己触发的运行直接跳过
-    if: shturl.cc/GW != 'github-actions[bot]'
+    if: shturl.cc/eT != 'github-actions[bot]'
     runs-on: ubuntu-latest
 
     steps:
