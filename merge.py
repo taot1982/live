@@ -3,8 +3,8 @@
 多源直播源合并 → live.txt
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
-【昨日稳定原版 + 读文件脏字符容错修复 + 备用分组内去重】
-【新增：所有 xxx·组播,#genre# 分组内央视/卫视自动迁移至备用·央视频道/备用·卫视频道置顶、组播不测速】
+【优化版】requests连接池 + 测速缓存跳过 + 测速参数提速
+【新增需求】组播源放备用分组前列，组播源不测速仅去重、保留原序
 """
 import json
 import os
@@ -24,11 +24,7 @@ SHIPTV_FILE = "shiptv.txt"     # 上海频道源文件
 OUTPUT = "live.txt"
 # ========================================
 
-# 组播分流正则
-RE_CCTV = re.compile(r"CCTV|中央|央视", re.IGNORECASE)
-RE_WEISHI = re.compile(r"卫视", re.IGNORECASE)
-
-# 贵州电信组播源（央视+卫视），取 CCTV-1 之后的部分，改名为「超高清·央视卫视」
+# 贵州电信组播源（央视+卫视），取 CCTV-1 之后的部分，改名为「高清央视卫视」
 GZ_URL = "https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/%E7%BB%84%E6%92%AD_%E5%8C%97%E4%BA%AC%E8%81%94%E9%80%9A.txt"
 GZ_CACHE = "gz_cctv.txt"       # 抓取失败时的本地兜底文件
 GZ_GROUP_NAME = "超高清·央视卫视"
@@ -61,7 +57,7 @@ ZB_EXTRA_GROUP = "央视咪咕"
 ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 
 # ========== 跨组匹配 + 测速排序 ==========
-MATCH_SOURCE_GROUPS = ("山东电信", "河南电信", "重庆联通", "河北联通")
+MATCH_SOURCE_GROUPS = ()
 MATCH_TARGET_GROUPS = ("央视频道", "卫视频道")
 
 # ========== 测速参数【优化提速版】 ==========
@@ -128,16 +124,16 @@ def fetch_text(url: str, timeout: int = 25) -> str | None:
 
 
 def read_lines(file_path: str) -> list[str] | None:
-    """【修复点】统一读文件，兼容 BOM / GBK，脏字符直接忽略，防止re内部崩溃"""
+    """统一读文件，兼容 BOM / GBK"""
     for enc in ("utf-8-sig", "utf-8", "gb18030"):
         try:
-            with open(file_path, "r", encoding=enc, errors="ignore") as f:
+            with open(file_path, "r", encoding=enc) as f:
                 return f.read().splitlines()
+        except UnicodeDecodeError:
+            continue
         except FileNotFoundError:
             return None
-        except Exception:
-            continue
-    print(f"⚠️ {file_path} 读取异常")
+    print(f"⚠️ {file_path} 编码无法识别（试过 utf-8 / gb18030）")
     return None
 
 
@@ -308,7 +304,7 @@ def tvbox_out_group_name(name: str) -> str:
 def extract_cctv_migu(file_path: str) -> list[str]:
     lines = read_lines(file_path)
     if lines is None:
-        print(f"⚠️ {file_path} 不存在，跳过")
+        print(f"⚠️ 文件 {file_path} 不存在，跳过前三分组")
         return []
     groups = parse_tvbox_groups(lines)
     hits = [g for g in groups if tvbox_should_keep(g["name"])]
@@ -348,77 +344,6 @@ def extract_cctv_migu(file_path: str) -> list[str]:
         out.append(f"{out_name},#genre#")
         out.extend(g["rows"])
     print(f"{file_path} 提取 {len(chosen)} 个分组：{'、'.join(n for _g, n in chosen)}")
-    return out
-
-
-# ========== 【改造】全局扫描所有 xxx·组播,#genre#，分流央视卫视，不测速、置顶 ==========
-def scan_all_multicast_groups(all_lines: list[str]) -> tuple[list[str], list[str]]:
-    """扫描全部行，捕获所有 ·组播 分组内频道，返回分流后的央视列表、卫视列表"""
-    cctv_pool = []
-    weishi_pool = []
-    in_multicast_group = False
-    for raw in all_lines:
-        line = raw.strip()
-        if not line:
-            continue
-        if "#genre#" in line:
-            # 判断是否是 xxx·组播 分组
-            if "·组播,#genre#" in line:
-                in_multicast_group = True
-            else:
-                in_multicast_group = False
-            continue
-        if in_multicast_group:
-            if "," not in line:
-                continue
-            name, url = line.split(",", 1)
-            name = name.strip()
-            url = url.strip()
-            if RE_CCTV.search(name):
-                cctv_pool.append(f"{name},{url}")
-            elif RE_WEISHI.search(name):
-                weishi_pool.append(f"{name},{url}")
-            # 组播内其余频道直接丢弃
-    return cctv_pool, weishi_pool
-
-
-# ========== 【新增】把源插入指定分组头部，自动去重url ==========
-def prepend_items_to_group_lines(all_lines: list[str], group_tag: str, add_items: list[str]) -> list[str]:
-    if not add_items:
-        return all_lines
-    out = []
-    idx = None
-    # 找到分组标记行位置
-    for i, l in enumerate(all_lines):
-        if l.strip() == group_tag:
-            idx = i
-            break
-    # 先提取已有url，防止重复
-    exist_url = set()
-    if idx is not None:
-        j = idx + 1
-        while j < len(all_lines) and not all_lines[j].strip().endswith(",#genre#"):
-            ll = all_lines[j].strip()
-            if "," in ll:
-                u = ll.split(",",1)[1].strip()
-                exist_url.add(u)
-            j += 1
-    # 过滤新增项目，剔除重复url
-    new_add = []
-    for row in add_items:
-        if "," not in row:
-            continue
-        u = row.split(",",1)[1].strip()
-        if u not in exist_url:
-            exist_url.add(u)
-            new_add.append(row)
-    if not new_add:
-        return all_lines
-    if idx is None:
-        # 分组不存在，新建分组放最前面
-        return [group_tag] + new_add + all_lines
-    # 插入到分组标记下一行
-    out = all_lines[:idx+1] + new_add + all_lines[idx+1:]
     return out
 
 
@@ -1042,18 +967,91 @@ def main():
 
     final = apply_group_rename(final)
 
-    # ==========【核心改动：全局扫描所有 ·组播 分组，提取央视卫视置顶，不测速】 ==========
-    move_cctv_list, move_weishi_list = scan_all_multicast_groups(final)
-    if move_cctv_list:
-        final = prepend_items_to_group_lines(final, "备用·央视频道,#genre#", move_cctv_list)
-        print(f"✅ 扫描组播分组提取央视 {len(move_cctv_list)} 条，置顶进【备用·央视频道】（不测速）")
-    if move_weishi_list:
-        final = prepend_items_to_group_lines(final, "备用·卫视频道,#genre#", move_weishi_list)
-        print(f"✅ 扫描组播分组提取卫视 {len(move_weishi_list)} 条，置顶进【备用·卫视频道】（不测速）")
+    # ===================== 新增：组播源分拣并入备用分组【组播不测速、仅去重，放前列】 =====================
+    TAG_BACKUP_CCTV = "备用·央视频道,#genre#"
+    TAG_BACKUP_WEISHI = "备用·卫视频道,#genre#"
+    # 卫视识别关键词，按需扩充
+    WEISHI_KEYWORDS = {"卫视","东方卫视","浙江卫视","湖南卫视","江苏卫视","北京卫视","广东卫视","安徽卫视","山东卫视","天津卫视","重庆卫视"}
 
-    # 仅在【备用·央视频道 / 备用·卫视频道】组内去重，保留原有顺序，其余分组不动
+    # 去重函数：按URL，保留原始顺序
+    def dedup_lines(line_list):
+        seen_url = set()
+        res = []
+        for l in line_list:
+            parts = l.split(",", 1)
+            if len(parts) < 2:
+                continue
+            url = parts[1].strip()
+            if url not in seen_url:
+                seen_url.add(url)
+                res.append(l)
+        return res
+
+    # 第一步：遍历全文，收集所有组播分组内的CCTV / 卫视源
+    lines_all = final
+    out_list = []
+    zu_cctv_pool = []    # 组播CCTV，不测速、仅去重、保留原序
+    zu_weishi_pool = []  # 组播卫视，不测速、仅去重、保留原序
+    current_tag = None
+
+    for ln in lines_all:
+        s = ln.strip()
+        if s.endswith(",#genre#"):
+            current_tag = s
+            out_list.append(ln)
+            continue
+        # 判断当前是否处于【xx·组播】分组
+        if "组播" in current_tag:
+            ch_name = ln.split(",")[0].strip()
+            if ch_name.startswith("CCTV"):
+                zu_cctv_pool.append(ln)
+            elif any(k in ch_name for k in WEISHI_KEYWORDS):
+                zu_weishi_pool.append(ln)
+        out_list.append(ln)
+
+    # 组播源去重（不测速，顺序不变）
+    zu_cctv_pool = dedup_lines(zu_cctv_pool)
+    zu_weishi_pool = dedup_lines(zu_weishi_pool)
+    print(f"组播分拣：CCTV {len(zu_cctv_pool)} 条，卫视 {len(zu_weishi_pool)} 条（不测速，放备用分组头部）")
+
+    # 第二步：重构文档，找到备用分组标签，【组播源插在最前面，原有本组源在后】
+    final_new = []
+    cctv_tag_inserted = False
+    weishi_tag_inserted = False
+    for l in out_list:
+        sl = l.strip()
+        final_new.append(l)
+        if sl == TAG_BACKUP_CCTV and not cctv_tag_inserted:
+            # 备用·央视频道：组播CCTV源在前，原有本组源在后
+            final_new.extend(zu_cctv_pool)
+            cctv_tag_inserted = True
+        elif sl == TAG_BACKUP_WEISHI and not weishi_tag_inserted:
+            # 备用·卫视频道：组播卫视源在前，原有本组源在后
+            final_new.extend(zu_weishi_pool)
+            weishi_tag_inserted = True
+
+    final = final_new
+
+    # ==========【开关】是否删除原始独立的xx·组播分组，避免冗余重复 ==========
+    CLEAN_OLD_ZU_GROUP = True
+    if CLEAN_OLD_ZU_GROUP:
+        clean_out = []
+        in_zu_group = False
+        for l in final:
+            s = l.strip()
+            if s.endswith(",#genre#"):
+                in_zu_group = "组播" in s
+                if not in_zu_group:
+                    clean_out.append(l)
+            else:
+                if not in_zu_group:
+                    clean_out.append(l)
+        final = clean_out
+        print("✅ 已清理原始独立的组播分组区块")
+
+    # ========== 备用分组全局URL去重，保证同URL不重复 ==========
     out = []
-    seen_url = set()
+    seen = dict()
     current_group = None
     for line in final:
         l = line.strip()
@@ -1062,19 +1060,20 @@ def main():
             continue
         if "#genre#" in l:
             current_group = l
-            seen_url.clear()
             out.append(line)
+            seen.clear()
             continue
         if current_group in ("备用·央视频道,#genre#", "备用·卫视频道,#genre#"):
-            if "," in l:
-                url = l.split(",",1)[1].strip()
-                if url not in seen_url:
-                    seen_url.add(url)
+            parts = line.split(",",1)
+            if len(parts)>=2:
+                url = parts[1].strip()
+                if url not in seen:
+                    seen[url] = True
                     out.append(line)
-            continue
         else:
             out.append(line)
     final = out
+    # =====================================================================
 
     with open(OUTPUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(final) + "\n")
