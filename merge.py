@@ -4,7 +4,7 @@
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
 【昨日稳定原版 + 读文件脏字符容错修复 + 备用分组内去重】
-【新增：live_tvbox.txt 地方组播内央视/卫视自动迁移至备用·央视频道/备用·卫视频道置顶】
+【新增：所有 xxx·组播,#genre# 分组内央视/卫视自动迁移至备用·央视频道/备用·卫视频道置顶、组播不测速】
 """
 import json
 import os
@@ -24,7 +24,7 @@ SHIPTV_FILE = "shiptv.txt"     # 上海频道源文件
 OUTPUT = "live.txt"
 # ========================================
 
-# 地方组播迁移正则
+# 组播分流正则
 RE_CCTV = re.compile(r"CCTV|中央|央视", re.IGNORECASE)
 RE_WEISHI = re.compile(r"卫视", re.IGNORECASE)
 
@@ -351,36 +351,35 @@ def extract_cctv_migu(file_path: str) -> list[str]:
     return out
 
 
-# ========== 【新增】读取 live_tvbox.txt 地方组播，摘央视卫视 ==========
-def read_tvbox_localgroup_move(filepath: str):
-    lines = read_lines(filepath)
-    if lines is None:
-        return [], []
-    move_cctv = []
-    move_weishi = []
-    in_local_group = False
-    for raw in lines:
+# ========== 【改造】全局扫描所有 xxx·组播,#genre#，分流央视卫视，不测速、置顶 ==========
+def scan_all_multicast_groups(all_lines: list[str]) -> tuple[list[str], list[str]]:
+    """扫描全部行，捕获所有 ·组播 分组内频道，返回分流后的央视列表、卫视列表"""
+    cctv_pool = []
+    weishi_pool = []
+    in_multicast_group = False
+    for raw in all_lines:
         line = raw.strip()
         if not line:
             continue
         if "#genre#" in line:
-            if "地方组播" in line:
-                in_local_group = True
+            # 判断是否是 xxx·组播 分组
+            if "·组播,#genre#" in line:
+                in_multicast_group = True
             else:
-                in_local_group = False
+                in_multicast_group = False
             continue
-        if in_local_group:
+        if in_multicast_group:
             if "," not in line:
                 continue
             name, url = line.split(",", 1)
             name = name.strip()
             url = url.strip()
             if RE_CCTV.search(name):
-                move_cctv.append(f"{name},{url}")
+                cctv_pool.append(f"{name},{url}")
             elif RE_WEISHI.search(name):
-                move_weishi.append(f"{name},{url}")
-            # 地方组播其余频道直接丢弃
-    return move_cctv, move_weishi
+                weishi_pool.append(f"{name},{url}")
+            # 组播内其余频道直接丢弃
+    return cctv_pool, weishi_pool
 
 
 # ========== 【新增】把源插入指定分组头部，自动去重url ==========
@@ -1043,18 +1042,18 @@ def main():
 
     final = apply_group_rename(final)
 
-    # ==========【新增】在改名之后，插入地方组播摘出来的源到备用分组头部 ==========
-    move_cctv_list, move_weishi_list = read_tvbox_localgroup_move(TVBOX_FILE)
+    # ==========【核心改动：全局扫描所有 ·组播 分组，提取央视卫视置顶，不测速】 ==========
+    move_cctv_list, move_weishi_list = scan_all_multicast_groups(final)
     if move_cctv_list:
         final = prepend_items_to_group_lines(final, "备用·央视频道,#genre#", move_cctv_list)
-        print(f"✅ 从live_tvbox.txt地方组播提取央视 {len(move_cctv_list)} 条，置顶进【备用·央视频道】")
+        print(f"✅ 扫描组播分组提取央视 {len(move_cctv_list)} 条，置顶进【备用·央视频道】（不测速）")
     if move_weishi_list:
         final = prepend_items_to_group_lines(final, "备用·卫视频道,#genre#", move_weishi_list)
-        print(f"✅ 从live_tvbox.txt地方组播提取卫视 {len(move_weishi_list)} 条，置顶进【备用·卫视频道】")
+        print(f"✅ 扫描组播分组提取卫视 {len(move_weishi_list)} 条，置顶进【备用·卫视频道】（不测速）")
 
     # 仅在【备用·央视频道 / 备用·卫视频道】组内去重，保留原有顺序，其余分组不动
     out = []
-    seen = set()
+    seen_url = set()
     current_group = None
     for line in final:
         l = line.strip()
@@ -1063,13 +1062,16 @@ def main():
             continue
         if "#genre#" in l:
             current_group = l
+            seen_url.clear()
             out.append(line)
-            seen.clear()
             continue
         if current_group in ("备用·央视频道,#genre#", "备用·卫视频道,#genre#"):
-            if l not in seen:
-                seen.add(l)
-                out.append(line)
+            if "," in l:
+                url = l.split(",",1)[1].strip()
+                if url not in seen_url:
+                    seen_url.add(url)
+                    out.append(line)
+            continue
         else:
             out.append(line)
     final = out
