@@ -1,13 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-多源直播源合并 → live.txt
-本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
-远端订阅：贵州电信组播 txt（GitHub raw,抓不到时回退本地缓存 gz_cctv.txt）
-【需求】live_tvbox.txt【地方组播】频道匹配注入备用央卫分组,匹配源前置、不测速、不打乱原有频道顺序
-【本次修复】ch_key正则 "-" 放到字符组开头,修复 nothing to repeat 报错
-【本次改动】移除山东/河南/重庆/河北电信联通组播匹配+测速逻辑,仅保留地方组播前置注入；zhibo咪咕并入稳定源测速保留
-# -*- coding: utf-8 -*-
-
 import re
 _old_compile = re.compile
 def debug_compile(pattern, *args, **kwargs):
@@ -34,30 +25,25 @@ ZB_FILE = "ZB.TXT"
 IPTV_FILE = "iptv.txt"
 IPASD_FILE = "iptasd.txt"
 TVBOX_FILE = "live_tvbox.txt"
-SHIPTV_FILE = "shiptv.txt"     # 上海频道源文件
+SHIPTV_FILE = "shiptv.txt"
 OUTPUT = "live.txt"
 # ========================================
 
 # 贵州电信组播源（央视+卫视）,取 CCTV-1 之后的部分,改名为「超高清·央视卫视」
 GZ_URL = "https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/%E7%BB%84%E6%92%AD_%E5%8C%97%E4%BA%AC%E8%81%94%E9%80%9A.txt"
-GZ_CACHE = "gz_cctv.txt"       # 抓取失败时的本地兜底文件
+GZ_CACHE = "gz_cctv.txt"
 GZ_GROUP_NAME = "超高清·央视卫视"
 GZ_UA = "okhttp/6.0"
 
-# CCTV5+ 的频道名写法不统一：CCTV5+体育赛事 / CCTV5+ 体育赛事 / CCTV5+,体育赛事
 CCTV5_PLUS_RE = re.compile(r"^\s*CCTV5\+")
-# 从 CCTV-1 开始保留（(?!\d) 避免把 CCTV-10~17 误当成 CCTV-1）
 CCTV1_RE = re.compile(r"^CCTV-?1(?!\d)")
 
-# iptv.txt 头部过滤关键词
 IPTV_HEADER_KEYWORDS = ("类型：", "节目数量", "公众号")
 IPTV_FIRST_GROUP_NAME = "东方有线"
 
-# ZB.TXT 整组剔除分组
 ZB_DROP_GROUPS = ("央视频", "咪咕·央视", "咪咕央卫", "测试频道")
 ZB_KEEP_GROUPS = ("央视频道",)
 
-# live_tvbox.txt 白名单分组
 TVBOX_KEEP_GROUPS = ("稳定源·", "央视频·")
 TVBOX_RENAME = {"稳定源": "稳定源·阿里云服"}
 TVBOX_REMOTE_URLS = [
@@ -70,10 +56,8 @@ ZB_EXTRA_FILE = "zhibo.txt"
 ZB_EXTRA_GROUP = "央视咪咕"
 ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 
-# ========== 跨组匹配（已停用该组测速逻辑,变量保留备查） ==========
 MATCH_SOURCE_GROUPS = ("山东电信", "河南电信", "重庆联通", "河北联通")
 MATCH_TARGET_GROUPS = ("央视频道", "卫视频道")
-# 新增：地方组播分组名称（来自live_tvbox.txt）
 LOCAL_MULTICAST_GROUP_NAME = "地方组播"
 
 # ========== 测速参数【优化提速版】 ==========
@@ -102,10 +86,8 @@ UA_MODE = "off"
 UA_M3U_FILE = "live_ua.m3u"
 UA_PROXY_BASE = os.environ.get("UA_PROXY_BASE", "http://192.168.1.100:8090")
 
-# CCTV 后缀白名单
 CCTV_REST_OK = { "", "综合", "财经", "综艺", "中文国际", "体育", "体育赛事", "电影", "国防军事", "电视剧", "纪录", "科教", "戏曲", "新闻", "少儿", "音乐", "农业农村", "社会与法", "高清", "频道", "高清综合", "新闻频道", }
 
-# 全局 requests 会话,复用TCP连接
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": SPEED_UA, "Accept": "*/*"})
 
@@ -118,7 +100,6 @@ def zb_should_drop(group_name: str) -> bool:
 
 
 def fetch_text(url: str, timeout: int = 25) -> str | None:
-    """直连抓文本,失败返回 None"""
     try:
         req_headers = {"User-Agent": GZ_UA, "Accept": "*/*"}
         resp = requests.get(url, headers=req_headers, timeout=timeout)
@@ -136,7 +117,6 @@ def fetch_text(url: str, timeout: int = 25) -> str | None:
 
 
 def read_lines(file_path: str) -> list[str] | None:
-    """统一读文件,兼容 BOM / GBK"""
     for enc in ("utf-8-sig", "utf-8", "gb18030"):
         try:
             with open(file_path, "r", encoding=enc) as f:
@@ -220,8 +200,6 @@ def filter_zb(file_path: str) -> list[str]:
             if in_drop_group:
                 dropped.append(group_name)
             continue
-            out.append(line_strip)
-            continue
         if in_drop_group:
             continue
         line_strip = line_strip.replace("吉林松原酒店 吉林联通", "东方有线")
@@ -262,7 +240,10 @@ def fetch_stable_group_from_remote() -> dict | None:
     return None
 
 
+# 【修复补全 clean_group_name 函数体】
 def clean_group_name(s: str) -> str:
+    return s.strip()
+
 def clean_name(s: str) -> str:
     for ch in [" ", "·", "・", "•", ".", "．", "-"]:
         s = s.replace(ch, "")
@@ -432,7 +413,6 @@ def extract_gaoqing_cctv() -> list[str]:
 
 def ch_key(name: str) -> str:
     s = name.strip().upper()
-    # 修复：-放在字符组最前面,避免识别为区间符号,解决 nothing to repeat
     s = re.sub(r"[-·_\s]+", "", s)
     for sfx in ("高清", "超清", "蓝光"):
         if s.endswith(sfx):
@@ -446,7 +426,6 @@ def ch_key(name: str) -> str:
     return f"RAW:{s}"
 
 
-# ========== 新增：提取live_tvbox.txt内【地方组播】分组,构建匹配池 ==========
 def extract_local_multicast_pool(file_path: str) -> dict:
     lines = read_lines(file_path)
     if lines is None:
@@ -567,7 +546,6 @@ def probe_all(urls: list[str]) -> dict[str, float | None]:
     result = {}
     if not urls:
         return result
-    # 加载历史测速缓存,命中直接复用
     reports = load_speed_reports()
     cached = {}
     for tag_data in reports.values():
@@ -665,9 +643,8 @@ def score_of(url: str, speeds: dict, reports: dict, current_tag: str | None) -> 
 
 
 def match_and_speed_sort(lines: list[str], current_tag: str | None = None) -> list[str]:
-    # 仅保留：地方组播（前置、不测速）；移除山东/河南/重庆/河北电信联通组播匹配测速逻辑
     local_pool = extract_local_multicast_pool(TVBOX_FILE)
-    pool = {} # 外省电信联通匹配池直接置空,不再读取
+    pool = {}
 
     if not local_pool:
         return lines
@@ -700,15 +677,12 @@ def match_and_speed_sort(lines: list[str], current_tag: str | None = None) -> li
             name, url = name.strip(), url.strip()
             if not url.lower().startswith("http"):
                 continue
-            # 基础候选 = 当前行原有源
             cands = [(name, url)]
             key = ch_key(name)
-            # 【优先】地方组播匹配源,放到最前面,不测速
             local_extra = local_pool.get(key, [])
             if local_extra:
                 hit_local += 1
                 cands = local_extra + cands
-            # 去重
             seen, uniq = set(), []
             for _n, u in cands:
                 if u in seen:
@@ -812,7 +786,7 @@ def merge_zhibo_into_stable(lines: list[str], current_tag: str | None = None) ->
         if key in used:
             continue
         used.add(key)
-        new_rows.append([ent[0][0], [u for _n, u in ent]])
+        new_rows.append([ent[0][0], [u for _n, us in ent]])
     all_urls = sorted({u for _n, us in rows for u in us} | {u for _n, us in new_rows for u in us})
     if not all_urls:
         return lines
@@ -958,11 +932,6 @@ def main():
         final = match_and_speed_sort(final, net)
         final = merge_zhibo_into_stable(final, net)
 
-    # 港澳台、体育源 暂时注释,避免报错,后续你再开启补函数
-    # final = merge_hk_into_news(final, net)
-    # sport_block = fetch_sport_group()
-    # final = insert_block_after_group(final, sport_block, HK_TARGET_GROUP)
-
     final, m3u_text = apply_group_ua(final)
     if m3u_text:
         with open(UA_M3U_FILE, "w", encoding="utf-8", newline="\n") as f:
@@ -971,7 +940,7 @@ def main():
 
     final = apply_group_rename(final)
 
-    # 仅在【备用·央视频道 / 备用·卫视频道】组内去重
+    # 仅在【备用·央视频道 / 备用·卫视频道】组内去重，保留首次出现顺序
     out = []
     seen = set()
     current_group = None
