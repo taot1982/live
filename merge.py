@@ -988,7 +988,10 @@ def main():
         ch_name, ch_url = line.split(",", 1)
         if ch_url.startswith(MULTICAST_SCHEMES) or "组播" in ch_name:
             pool.append( (ch_name, ch_url) )
-                
+
+    # 新增日志，排错用
+    print(f"✅ 组播候选池一共抓到：{len(pool)} 条原始源")
+    
     # 组播源分拣，筛选CCTV/卫视，去重
     backup_add = []
     seen_name = set()
