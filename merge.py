@@ -448,7 +448,6 @@ def ch_key(name: str) -> str:
 
 # ========== 新增：提取live_tvbox.txt内【地方组播】分组,构建匹配池 ==========
 def extract_local_multicast_pool(file_path: str) -> dict:
-    """读取live_tvbox.txt,提取[地方组播]频道,返回 {ch_key: [(name,url),...]}"""
     lines = read_lines(file_path)
     if lines is None:
         print(f"⚠️ {file_path} 读取失败,无地方组播池")
