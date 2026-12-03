@@ -4,11 +4,14 @@
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
 精简版：移除全部测速，稳定源无则跳过
+新增：稳定源·阿里云服 组内 CCTV 固定顺序排序
+新增：备用·央视频道、备用·卫视频道 组内去重 + 测速剔除无效源
 """
 import os
 import re
 import sys
 import urllib.parse
+import urllib.request
 
 # ========== 和仓库文件名严格对齐 ==========
 ZB_FILE = "ZB.TXT"
@@ -51,6 +54,59 @@ CCTV_REST_OK = {
     "国防军事", "电视剧", "纪录", "科教", "戏曲", "新闻", "少儿", "音乐",
     "农业农村", "社会与法", "高清", "频道", "高清综合", "新闻频道",
 }
+
+# 稳定源·阿里云服 CCTV 固定顺序
+CCTV_FIX_ORDER = [
+    "CCTV1", "CCTV2", "CCTV3", "CCTV4", "CCTV5", "CCTV5+",
+    "CCTV6", "CCTV7", "CCTV8", "CCTV9", "CCTV10", "CCTV11",
+    "CCTV12", "CCTV13", "CCTV14", "CCTV15"
+]
+
+# 需要测速+去重的分组
+SPEED_TEST_GROUPS = {
+    "备用·央视频道,#genre#",
+    "备用·卫视频道,#genre#"
+}
+TEST_TIMEOUT = 3
+
+
+def check_url_ok(url: str) -> bool:
+    try:
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": GZ_UA})
+        with urllib.request.urlopen(req, timeout=TEST_TIMEOUT):
+            return True
+    except Exception:
+        try:
+            # HEAD 被拦截时降级 GET 少量
+            req = urllib.request.Request(url, headers={"User-Agent": GZ_UA})
+            with urllib.request.urlopen(req, timeout=TEST_TIMEOUT) as r:
+                return r.getcode() < 400
+        except Exception:
+            return False
+
+
+def process_aliyun_group(group_lines: list[str]) -> list[str]:
+    """稳定源·阿里云服,#genre# 组内排序"""
+    name_map = {}
+    other_list = []
+    for line in group_lines:
+        line = line.strip()
+        if not line or "," not in line:
+            continue
+        name, url = line.split(",", 1)
+        if name in CCTV_FIX_ORDER:
+            if name not in name_map:
+                name_map[name] = []
+            name_map[name].append(url)
+        else:
+            other_list.append(line)
+    result = []
+    for c_name in CCTV_FIX_ORDER:
+        if c_name in name_map:
+            for u in name_map[c_name]:
+                result.append(f"{c_name},{u}")
+    result.extend(other_list)
+    return result
 
 
 def zb_should_drop(group_name: str) -> bool:
@@ -464,6 +520,64 @@ def apply_group_ua(lines: list[str]) -> tuple[list[str], str | None]:
     return out, None
 
 
+def process_speed_test_block(lines: list[str]) -> list[str]:
+    out = []
+    i = 0
+    while i < len(lines):
+        l = lines[i].strip()
+        if l in SPEED_TEST_GROUPS:
+            out.append(lines[i])
+            i += 1
+            block = []
+            seen_set = set()
+            while i < len(lines):
+                next_line = lines[i].strip()
+                if next_line.endswith(",#genre#"):
+                    break
+                if next_line not in seen_set:
+                    seen_set.add(next_line)
+                    block.append(lines[i])
+                i += 1
+            ok_block = []
+            for row in block:
+                if "," not in row:
+                    ok_block.append(row)
+                    continue
+                name, url = row.split(",", 1)
+                if check_url_ok(url.strip()):
+                    ok_block.append(row)
+            print(f"✅ {l}：去重+测速后保留 {len(ok_block)} / {len(block)}")
+            out.extend(ok_block)
+        else:
+            out.append(lines[i])
+            i += 1
+    return out
+
+
+def sort_aliyun_block(lines: list[str]) -> list[str]:
+    """遍历整个列表，找到稳定源·阿里云服分组并排序"""
+    out = []
+    i = 0
+    while i < len(lines):
+        l = lines[i].strip()
+        if l == "稳定源·阿里云服,#genre#":
+            out.append(lines[i])
+            i += 1
+            block = []
+            while i < len(lines):
+                next_line = lines[i].strip()
+                if next_line.endswith(",#genre#"):
+                    break
+                block.append(lines[i])
+                i += 1
+            sorted_block = process_aliyun_group(block)
+            out.extend(sorted_block)
+        else:
+            out.append(lines[i])
+            i += 1
+    return out
+
+
 def main():
     if "--check" in sys.argv[1:]:
         check_tvbox_groups(TVBOX_FILE)
@@ -490,27 +604,11 @@ def main():
 
     final = apply_group_rename(final)
 
-    # 仅在【备用·央视频道 / 备用·卫视频道】组内去重
-    out = []
-    seen = set()
-    current_group = None
-    for line in final:
-        l = line.strip()
-        if not l:
-            out.append(line)
-            continue
-        if "#genre#" in l:
-            current_group = l
-            out.append(line)
-            seen.clear()
-            continue
-        if current_group in ("备用·央视频道,#genre#", "备用·卫视频道,#genre#"):
-            if l not in seen:
-                seen.add(l)
-                out.append(line)
-        else:
-            out.append(line)
-    final = out
+    # 稳定源·阿里云服 CCTV 固定顺序排序
+    final = sort_aliyun_block(final)
+
+    # 备用两个分组：去重 + 测速剔除无效源
+    final = process_speed_test_block(final)
 
     with open(OUTPUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(final) + "\n")
