@@ -6,14 +6,27 @@
 【需求】live_tvbox.txt【地方组播】频道匹配注入备用央卫分组，匹配源前置、不测速、不打乱原有频道顺序
 【本次修复】ch_key正则 "-" 放到字符组开头，修复 nothing to repeat 报错
 【本次改动】移除山东/河南/重庆/河北电信联通组播匹配+测速逻辑，仅保留地方组播前置注入；zhibo咪咕并入稳定源测速保留
-"""
+# -*- coding: utf-8 -*-
+
+import re
+_old_compile = re.compile
+def debug_compile(pattern, *args, **kwargs):
+    print(f"[REGEX-DEBUG] 正在编译正则：{repr(pattern)}")
+    try:
+        return _old_compile(pattern, *args, **kwargs)
+    except re.error as e:
+        print(f"[REGEX-FAIL] pattern={repr(pattern)}, pos={e.pos}, msg={e.msg}")
+        raise
+re.compile = debug_compile
+
 import json
 import os
-import re
 import sys
 import time
 import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
 import requests
 
 # ========== 和仓库文件名严格对齐 ==========
