@@ -1,23 +1,17 @@
 # -*- coding: utf-8 -*-
-import re
-_old_compile = re.compile
-def debug_compile(pattern, *args, **kwargs):
-    print(f"[REGEX-DEBUG] 正在编译正则：{repr(pattern)}")
-    try:
-        return _old_compile(pattern, *args, **kwargs)
-    except re.error as e:
-        print(f"[REGEX-FAIL] pattern={repr(pattern)}, pos={e.pos}, msg={e.msg}")
-        raise
-re.compile = debug_compile
-
+"""
+多源直播源合并 → live.txt
+本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
+远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
+【昨日稳定原版 + 读文件脏字符容错修复 + 备用分组内去重】
+"""
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-
 import requests
 
 # ========== 和仓库文件名严格对齐 ==========
@@ -25,29 +19,34 @@ ZB_FILE = "ZB.TXT"
 IPTV_FILE = "iptv.txt"
 IPASD_FILE = "iptasd.txt"
 TVBOX_FILE = "live_tvbox.txt"
-SHIPTV_FILE = "shiptv.txt"
+SHIPTV_FILE = "shiptv.txt"     # 上海频道源文件
 OUTPUT = "live.txt"
 # ========================================
 
-# 贵州电信组播源（央视+卫视）,取 CCTV-1 之后的部分,改名为「超高清·央视卫视」
+# 贵州电信组播源（央视+卫视），取 CCTV-1 之后的部分，改名为「超高清·央视卫视」
 GZ_URL = "https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/%E7%BB%84%E6%92%AD_%E5%8C%97%E4%BA%AC%E8%81%94%E9%80%9A.txt"
-GZ_CACHE = "gz_cctv.txt"
+GZ_CACHE = "gz_cctv.txt"       # 抓取失败时的本地兜底文件
 GZ_GROUP_NAME = "超高清·央视卫视"
 GZ_UA = "okhttp/6.0"
 
+# CCTV5+ 的频道名写法不统一：CCTV5+体育赛事 / CCTV5+ 体育赛事 / CCTV5+,体育赛事
 CCTV5_PLUS_RE = re.compile(r"^\s*CCTV5\+")
+# 从 CCTV-1 开始保留（(?!\d) 避免把 CCTV-10~17 误当成 CCTV-1）
 CCTV1_RE = re.compile(r"^CCTV-?1(?!\d)")
 
+# iptv.txt 头部过滤关键词
 IPTV_HEADER_KEYWORDS = ("类型：", "节目数量", "公众号")
 IPTV_FIRST_GROUP_NAME = "东方有线"
 
+# ZB.TXT 整组剔除分组
 ZB_DROP_GROUPS = ("央视频", "咪咕·央视", "咪咕央卫", "测试频道")
 ZB_KEEP_GROUPS = ("央视频道",)
 
+# live_tvbox.txt 白名单分组
 TVBOX_KEEP_GROUPS = ("稳定源·", "央视频·")
 TVBOX_RENAME = {"稳定源": "稳定源·阿里云服"}
 TVBOX_REMOTE_URLS = [
-    "https://raw.githubusercontent.com/q1017673817/iptv/main/live_tvbox_gw.txt",
+    # "https://raw.githubusercontent.com/q1017673817/iptv/main/live_tvbox_gw.txt",
 ]
 STABLE_CACHE = "stable_group_cache.txt"
 
@@ -56,9 +55,9 @@ ZB_EXTRA_FILE = "zhibo.txt"
 ZB_EXTRA_GROUP = "央视咪咕"
 ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 
+# ========== 跨组匹配 + 测速排序 ==========
 MATCH_SOURCE_GROUPS = ("山东电信", "河南电信", "重庆联通", "河北联通")
 MATCH_TARGET_GROUPS = ("央视频道", "卫视频道")
-LOCAL_MULTICAST_GROUP_NAME = "地方组播"
 
 # ========== 测速参数【优化提速版】 ==========
 SPEED_TIMEOUT = 4.0
@@ -86,8 +85,14 @@ UA_MODE = "off"
 UA_M3U_FILE = "live_ua.m3u"
 UA_PROXY_BASE = os.environ.get("UA_PROXY_BASE", "http://192.168.1.100:8090")
 
-CCTV_REST_OK = { "", "综合", "财经", "综艺", "中文国际", "体育", "体育赛事", "电影", "国防军事", "电视剧", "纪录", "科教", "戏曲", "新闻", "少儿", "音乐", "农业农村", "社会与法", "高清", "频道", "高清综合", "新闻频道", }
+# CCTV 后缀白名单
+CCTV_REST_OK = {
+    "", "综合", "财经", "综艺", "中文国际", "体育", "体育赛事", "电影",
+    "国防军事", "电视剧", "纪录", "科教", "戏曲", "新闻", "少儿", "音乐",
+    "农业农村", "社会与法", "高清", "频道", "高清综合", "新闻频道",
+}
 
+# 全局 requests 会话，复用TCP连接
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": SPEED_UA, "Accept": "*/*"})
 
@@ -100,6 +105,7 @@ def zb_should_drop(group_name: str) -> bool:
 
 
 def fetch_text(url: str, timeout: int = 25) -> str | None:
+    """直连抓文本，失败返回 None"""
     try:
         req_headers = {"User-Agent": GZ_UA, "Accept": "*/*"}
         resp = requests.get(url, headers=req_headers, timeout=timeout)
@@ -117,15 +123,16 @@ def fetch_text(url: str, timeout: int = 25) -> str | None:
 
 
 def read_lines(file_path: str) -> list[str] | None:
+    """【修复点】统一读文件，兼容 BOM / GBK，脏字符直接忽略，防止re内部崩溃"""
     for enc in ("utf-8-sig", "utf-8", "gb18030"):
         try:
-            with open(file_path, "r", encoding=enc) as f:
+            with open(file_path, "r", encoding=enc, errors="ignore") as f:
                 return f.read().splitlines()
-        except UnicodeDecodeError:
-            continue
         except FileNotFoundError:
             return None
-    print(f"⚠️ {file_path} 编码无法识别（试过 utf-8 / gb18030）")
+        except Exception:
+            continue
+    print(f"⚠️ {file_path} 读取异常")
     return None
 
 
@@ -136,7 +143,7 @@ def is_noise(line_strip: str) -> bool:
 def filter_all_lines(file_path: str) -> list[str]:
     lines = read_lines(file_path)
     if lines is None:
-        print(f"⚠️ 文件 {file_path} 不存在,跳过 iptv 分组")
+        print(f"⚠️ 文件 {file_path} 不存在，跳过 iptv 分组")
         return []
     out = []
     for line in lines:
@@ -153,7 +160,7 @@ def filter_all_lines(file_path: str) -> list[str]:
 def extract_oriental_and_4k(file_path: str) -> tuple[list[str], list[str]]:
     lines = read_lines(file_path)
     if lines is None:
-        print(f"⚠️ 文件 {file_path} 不存在,跳过 4K/轮播 分组")
+        print(f"⚠️ 文件 {file_path} 不存在，跳过 4K/轮播 分组")
         return [], []
     orient_block, other_block = [], []
     in_orient = in_other = False
@@ -165,25 +172,25 @@ def extract_oriental_and_4k(file_path: str) -> tuple[list[str], list[str]]:
             continue
         if line_strip.endswith(",#genre#"):
             in_orient = in_other = False
-        if "东方有线" in line_strip:
-            in_orient = True
-            orient_block.append(line_strip)
-        elif "4K频道" in line_strip or "轮播剧场" in line_strip:
-            in_other = True
-            other_block.append(line_strip)
+            if "东方有线" in line_strip:
+                in_orient = True
+                orient_block.append(line_strip)
+            elif "4K频道" in line_strip or "轮播剧场" in line_strip:
+                in_other = True
+                other_block.append(line_strip)
             continue
         if in_orient:
             orient_block.append(line_strip)
         if in_other:
             other_block.append(line_strip)
-    print(f"{file_path} 东方有线：{len(orient_block)} 行,4K+轮播：{len(other_block)} 行")
+    print(f"{file_path} 东方有线：{len(orient_block)} 行，4K+轮播：{len(other_block)} 行")
     return orient_block, other_block
 
 
 def filter_zb(file_path: str) -> list[str]:
     lines = read_lines(file_path)
     if lines is None:
-        print(f"⚠️ ZB.TXT 文件不存在,跳过 ZB 分组")
+        print(f"⚠️ ZB.TXT 文件不存在，跳过 ZB 分组")
         return []
     out = []
     in_drop_group = False
@@ -199,6 +206,8 @@ def filter_zb(file_path: str) -> list[str]:
             in_drop_group = zb_should_drop(group_name)
             if in_drop_group:
                 dropped.append(group_name)
+                continue
+            out.append(line_strip)
             continue
         if in_drop_group:
             continue
@@ -206,7 +215,7 @@ def filter_zb(file_path: str) -> list[str]:
         out.append(line_strip)
     msg = f"{file_path} 保留行数：{len(out)}"
     if dropped:
-        msg += f",剔除分组：{'、'.join(dropped)}"
+        msg += f"，剔除分组：{'、'.join(dropped)}"
     print(msg)
     return out
 
@@ -228,7 +237,7 @@ def parse_tvbox_groups(lines: list[str]) -> list[dict]:
 
 def fetch_stable_group_from_remote() -> dict | None:
     for url in TVBOX_REMOTE_URLS:
-        print(f"本地缺稳定源,尝试远端产物：{url}")
+        print(f"本地缺稳定源，尝试远端产物：{url}")
         txt = fetch_text(url)
         if not txt:
             continue
@@ -240,23 +249,12 @@ def fetch_stable_group_from_remote() -> dict | None:
     return None
 
 
-# 【修复补全 clean_group_name 函数体】
-def clean_group_name(s: str) -> str:
-    return s.strip()
-
-def clean_name(s: str) -> str:
-    for ch in [" ", "·", "・", "•", ".", "．", "-"]:
-        s = s.replace(ch, "")
-    return s.strip().upper()
-
-
 def tvbox_should_keep(group_name: str) -> bool:
-    flat = clean_group_name(group_name)
-    for k in TVBOX_KEEP_GROUPS:
-        kw = clean_group_name(k)
-        if flat.startswith(kw):
-            return True
-    return False
+    flat = re.sub(r"[\s·・•.．_\-]+", "", group_name)
+    return any(
+        flat.startswith(re.sub(r"[\s·・•.．_\-]+", "", k))
+        for k in TVBOX_KEEP_GROUPS
+    )
 
 
 def save_stable_cache(rows: list[str]) -> None:
@@ -305,12 +303,12 @@ def tvbox_out_group_name(name: str) -> str:
 def extract_cctv_migu(file_path: str) -> list[str]:
     lines = read_lines(file_path)
     if lines is None:
-        print(f"⚠️ 文件 {file_path} 不存在,跳过前三分组")
+        print(f"⚠️ {file_path} 不存在，跳过")
         return []
     groups = parse_tvbox_groups(lines)
     hits = [g for g in groups if tvbox_should_keep(g["name"])]
     if not hits:
-        print(f"⚠️ {file_path} 里没有白名单分组（{'、'.join(TVBOX_KEEP_GROUPS)}）,跳过")
+        print(f"⚠️ {file_path} 里没有白名单分组（{'、'.join(TVBOX_KEEP_GROUPS)}），跳过")
         print(f"   文件现有分组：{'、'.join(g['name'] for g in groups[:12])}")
         return []
     primary = [g for g in hits if "稳定源" in g["name"]]
@@ -333,9 +331,9 @@ def extract_cctv_migu(file_path: str) -> list[str]:
         cache_rows = load_stable_cache()
         if cache_rows:
             chosen.insert(0, ({"name": TVBOX_RENAME["稳定源"], "rows": cache_rows}, TVBOX_RENAME["稳定源"]))
-            print(f"⚠️ {file_path} 里本次没有「稳定源·…」分组,已用本地缓存兜底")
+            print(f"⚠️ {file_path} 里本次没有「稳定源·…」分组，已用本地缓存兜底")
         else:
-            print(f"⚠️ {file_path} 里没有稳定源分组,无远端、无缓存")
+            print(f"⚠️ {file_path} 里没有稳定源分组，无远端、无缓存")
     else:
         save_stable_cache(primary[0]["rows"])
     out = []
@@ -351,7 +349,7 @@ def extract_cctv_migu(file_path: str) -> list[str]:
 def extract_shanghai(file_path: str) -> list[str]:
     lines = read_lines(file_path)
     if lines is None:
-        print(f"⚠️ 文件 {file_path} 不存在,跳过上海频道分组")
+        print(f"⚠️ 文件 {file_path} 不存在，跳过上海频道分组")
         return []
     out = []
     in_group = False
@@ -387,7 +385,7 @@ def extract_gaoqing_cctv() -> list[str]:
     else:
         lines = read_lines(GZ_CACHE)
         if lines is None:
-            print(f"⚠️ 远端抓取失败且无本地缓存 {GZ_CACHE},跳过{GZ_GROUP_NAME}分组")
+            print(f"⚠️ 远端抓取失败且无本地缓存 {GZ_CACHE}，跳过{GZ_GROUP_NAME}分组")
             return []
         source = "本地缓存"
     out = []
@@ -405,7 +403,7 @@ def extract_gaoqing_cctv() -> list[str]:
                 continue
         out.append(line_strip)
     if not out:
-        print(f"⚠️ {source}源里没找到 CCTV-1,跳过{GZ_GROUP_NAME}分组")
+        print(f"⚠️ {source}源里没找到 CCTV-1，跳过{GZ_GROUP_NAME}分组")
         return []
     print(f"贵州电信源（{source}）提取行数：{len(out)} → 分组改名「{GZ_GROUP_NAME}」")
     return [f"{GZ_GROUP_NAME},#genre#"] + out
@@ -413,56 +411,24 @@ def extract_gaoqing_cctv() -> list[str]:
 
 def ch_key(name: str) -> str:
     s = name.strip().upper()
-    s = re.sub(r"[-·_\s]+", "", s)
+    s = re.sub(r"[\s\-·_]+", "", s)
     for sfx in ("高清", "超清", "蓝光"):
         if s.endswith(sfx):
             s = s[: -len(sfx)]
             break
-    m = re.match(r"^CCTV(\d{1,2})(+)?(.*)$", s)
+    m = re.match(r"^CCTV(\d{1,2})(\+)?(.*)$", s)
     if m:
         num, plus, rest = m.group(1), m.group(2), m.group(3)
         if rest in CCTV_REST_OK:
             return f"CCTV{int(num)}{'+' if plus else ''}"
-    return f"RAW:{s}"
-
-
-def extract_local_multicast_pool(file_path: str) -> dict:
-    lines = read_lines(file_path)
-    if lines is None:
-        print(f"⚠️ {file_path} 读取失败,无地方组播池")
-        return {}
-    groups = parse_tvbox_groups(lines)
-    target_group = None
-    for g in groups:
-        if g["name"].strip() == LOCAL_MULTICAST_GROUP_NAME:
-            target_group = g
-            break
-    if target_group is None:
-        print(f"ℹ️ {file_path} 不存在[{LOCAL_MULTICAST_GROUP_NAME}]分组,跳过前置注入")
-        return {}
-    pool = {}
-    for row in target_group["rows"]:
-        if "," not in row:
-            continue
-        name, url = row.split(",", 1)
-        name, url = name.strip(), url.strip()
-        if not url.lower().startswith("http"):
-            continue
-        key = ch_key(name)
-        if not key:
-            continue
-        lst = pool.setdefault(key, [])
-        if url not in [u for _n, u in lst]:
-            lst.append((name, url))
-    total = sum(len(v) for v in pool.values())
-    print(f"✅ 地方组播池加载成功：{len(pool)} 个频道 / {total} 条源（匹配后前置,不测速）")
-    return pool
+        return f"RAW:{s}"
+    return s
 
 
 def collect_match_pool(file_path: str) -> dict:
     lines = read_lines(file_path)
     if lines is None:
-        print(f"⚠️ 文件 {file_path} 不存在,跳过跨组匹配")
+        print(f"⚠️ 文件 {file_path} 不存在，跳过跨组匹配")
         return {}
     pool = {}
     cur = None
@@ -492,7 +458,7 @@ def collect_match_pool(file_path: str) -> dict:
             uniq.append((name, url))
         uniq_pool[k] = uniq
     total = sum(len(v) for v in uniq_pool.values())
-    print(f"{file_path} 地方电信联通组播池：{len(uniq_pool)} 个频道 / {total} 条源（当前逻辑已停用）")
+    print(f"{file_path} 地方组播池：{len(uniq_pool)} 个频道 / {total} 条源")
     return uniq_pool
 
 
@@ -503,14 +469,17 @@ def _probe_once(url: str, timeout: float, proxy: str) -> tuple[float | None, boo
     t0 = time.time()
     try:
         r = SESSION.get(
-            url, headers={"Range": f"bytes=0-{SPEED_PROBE_BYTES - 1}"},
-            timeout=timeout, proxies=proxies, stream=True
+            url,
+            headers={"Range": f"bytes=0-{SPEED_PROBE_BYTES - 1}"},
+            timeout=timeout,
+            proxies=proxies,
+            stream=True
         )
         ttfb = time.time() - t0
         head = next(r.iter_content(SPEED_PROBE_BYTES), b"")
     except Exception:
         return None, False
-    if head[:2] == b"\x1f\x8b":
+    if head[:1] == b"\x1f\x8b":
         return ttfb, False
     ctype = (r.headers.get("Content-Type") or "").lower()
     if "text/html" in ctype:
@@ -546,6 +515,7 @@ def probe_all(urls: list[str]) -> dict[str, float | None]:
     result = {}
     if not urls:
         return result
+    # 加载历史测速缓存，命中直接复用
     reports = load_speed_reports()
     cached = {}
     for tag_data in reports.values():
@@ -557,7 +527,7 @@ def probe_all(urls: list[str]) -> dict[str, float | None]:
         if u in cached:
             result[u] = cached[u]
     if not need_probe:
-        print(f"✅ 全部命中测速缓存,无需探测！共 {len(result)} 条")
+        print(f"✅ 全部命中测速缓存，无需探测！共 {len(result)} 条")
         return result
 
     by_host = {}
@@ -597,7 +567,7 @@ def save_speed_report(tag: str, speeds: dict) -> None:
                 "time": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "urls": merged
             }, f, ensure_ascii=False)
-        print(f"测速报告已合并保存：{path}（线路：{SPEED_NET_TAGS.get(tag, tag)},累计 {len(merged)} 条）")
+        print(f"测速报告已合并保存：{path}（线路：{SPEED_NET_TAGS.get(tag, tag)}，累计 {len(merged)} 条）")
     except Exception as e:
         print(f"⚠️ 测速报告保存失败：{e}")
 
@@ -643,12 +613,9 @@ def score_of(url: str, speeds: dict, reports: dict, current_tag: str | None) -> 
 
 
 def match_and_speed_sort(lines: list[str], current_tag: str | None = None) -> list[str]:
-    local_pool = extract_local_multicast_pool(TVBOX_FILE)
-    pool = {}
-
-    if not local_pool:
+    pool = collect_match_pool(TVBOX_FILE)
+    if not pool:
         return lines
-
     ranges, start = [], None
     for i, l in enumerate(lines):
         s = l.strip()
@@ -662,12 +629,12 @@ def match_and_speed_sort(lines: list[str], current_tag: str | None = None) -> li
     if start is not None:
         ranges.append((start, len(lines)))
     if not ranges:
-        print("⚠️ live.txt 里没有「央视频道 / 卫视频道」分组,跳过地方组播前置注入")
+        print("⚠️ live.txt 里没有「央视频道 / 卫视频道」分组，跳过跨组匹配与测速")
         return lines
-
     plans = {}
-    hit_local = 0
-
+    urls_to_probe = set()
+    hit_channels = 0
+    hit_sources = 0
     for gs, ge in ranges:
         for i in range(gs + 1, ge):
             s = lines[i].strip()
@@ -678,11 +645,11 @@ def match_and_speed_sort(lines: list[str], current_tag: str | None = None) -> li
             if not url.lower().startswith("http"):
                 continue
             cands = [(name, url)]
-            key = ch_key(name)
-            local_extra = local_pool.get(key, [])
-            if local_extra:
-                hit_local += 1
-                cands = local_extra + cands
+            extra = pool.get(ch_key(name), [])
+            if extra:
+                hit_channels += 1
+                hit_sources += len(extra)
+                cands.extend(extra)
             seen, uniq = set(), []
             for _n, u in cands:
                 if u in seen:
@@ -690,21 +657,76 @@ def match_and_speed_sort(lines: list[str], current_tag: str | None = None) -> li
                 seen.add(u)
                 uniq.append((_n, u))
             plans[i] = uniq
-
+            urls_to_probe.update(u for _n, u in uniq)
     if not plans:
-        print("⚠️ 目标分组里没有频道行,跳过")
+        print("⚠️ 目标分组里没有可测速的频道行，跳过")
         return lines
-
+    print(f"测速中：{len(urls_to_probe)} 条源，超时 {SPEED_TIMEOUT}s，并发 {SPEED_WORKERS} ...")
+    t0 = time.time()
+    speeds = probe_all(sorted(urls_to_probe))
+    ok = sum(1 for v in speeds.values() if v is not None)
+    fail = len(speeds) - ok
+    print(f"测速完成：可用 {ok} 条 / 失败 {fail} 条，耗时 {time.time() - t0:.1f}s")
+    save_speed_report(current_tag, speeds)
+    reports = load_speed_reports()
+    if current_tag:
+        reports[current_tag] = speeds
+    if len(reports) > 1:
+        tags = "、".join(SPEED_NET_TAGS.get(t, t) for t in reports)
+        print(f"双线路合并：已载入 {tags} 共 {len(reports)} 份测速结果")
+    else:
+        only = SPEED_NET_TAGS.get(next(iter(reports), ""), "未知")
+        print(f"⚠️ 目前只有【{only}】一份测速结果")
+    all_dead_channels = []
+    dropped_dead = 0
+    only_dx = only_lt = both = 0
+    for i, cands in plans.items():
+        name = lines[i].split(",", 1)[0].strip()
+        scored, dead = [], []
+        for c in cands:
+            v = merged_speed_of(c[1], reports, current_tag) if len(reports) > 1 else (speeds.get(c[1]) if speeds.get(c[1]) is not None else None)
+            if v is None:
+                dead.append(c)
+            else:
+                scored.append((c, v))
+                if len(reports) > 1:
+                    dx = reports.get("dx", {}).get(c[1])
+                    lt = reports.get("lt", {}).get(c[1])
+                    if dx is not None and lt is not None:
+                        both += 1
+                    elif dx is not None:
+                        only_dx += 1
+                    elif lt is not None:
+                        only_lt += 1
+        dropped_dead += len(dead)
+        if not scored:
+            all_dead_channels.append(name)
+            if SPEED_DROP_DEAD_CHANNEL:
+                plans[i] = []
+                continue
+            if SPEED_DROP_DEAD:
+                scored = [(cands[0], float("inf"))]
+                dropped_dead -= 1
+            else:
+                scored = [(c, float("inf")) for c in cands]
+        scored.sort(key=lambda cv: cv[1])
+        plans[i] = [f"{name},{u}" for (c, _v) in scored for u in [c[1]]]
     out, i = [], 0
     while i < len(lines):
         if i in plans:
-            out.extend(f"{name},{u}" for (name, u) in plans[i])
+            out.extend(plans[i])
             i += 1
         else:
             out.append(lines[i])
             i += 1
-
-    print(f"匹配注入：地方组播命中 {hit_local} 个频道前置（外省电信联通组播匹配测速逻辑已关闭）")
+    print(f"跨组匹配：{hit_channels} 个频道命中 {hit_sources} 条地方组播源，已按速度重排")
+    if len(reports) > 1:
+        print(f"双线路覆盖：双通 {both} 条 / 仅电信 {only_dx} 条 / 仅联通 {only_lt} 条（都保留）")
+    if SPEED_DROP_DEAD:
+        print(f"剔除无响应源：{dropped_dead} 条")
+    if all_dead_channels:
+        how = "已整条删除（标题+源）" if SPEED_DROP_DEAD_CHANNEL else "已保留原标题源一条"
+        print(f"以下 {len(all_dead_channels)} 个频道所有源都无响应，{how}：{'、'.join(all_dead_channels)}")
     return out
 
 
@@ -714,14 +736,14 @@ def collect_zhibo_pool() -> dict:
         lines = read_lines(ZB_FILE)
         if lines is not None:
             src = ZB_FILE
-            print(f"⚠️ 没找到 {ZB_EXTRA_FILE},改从 {src} 里找「{ZB_EXTRA_GROUP}」分组")
+            print(f"⚠️ 没找到 {ZB_EXTRA_FILE}，改从 {src} 里找「{ZB_EXTRA_GROUP}」分组")
     if lines is None:
-        print(f"⚠️ {ZB_EXTRA_FILE} 与 {ZB_FILE} 都不存在,跳过「{ZB_EXTRA_GROUP}」并入")
+        print(f"⚠️ {ZB_EXTRA_FILE} 与 {ZB_FILE} 都不存在，跳过「{ZB_EXTRA_GROUP}」并入")
         return {}
     groups = parse_tvbox_groups(lines)
     pick = [g for g in groups if g["name"].strip() == ZB_EXTRA_GROUP] or [g for g in groups if ZB_EXTRA_GROUP in g["name"]]
     if not pick:
-        print(f"⚠️ {src} 里没有「{ZB_EXTRA_GROUP}」分组,跳过并入；现有分组：{'、'.join(g['name'] for g in groups[:12])}")
+        print(f"⚠️ {src} 里没有「{ZB_EXTRA_GROUP}」分组，跳过并入；现有分组：{'、'.join(g['name'] for g in groups[:12])}")
         return {}
     pool = {}
     for g in pick:
@@ -753,7 +775,7 @@ def merge_zhibo_into_stable(lines: list[str], current_tag: str | None = None) ->
             gs = i
             break
     if gs is None:
-        print(f"⚠️ live.txt 里没有「{ZB_EXTRA_TARGET}」分组,跳过「{ZB_EXTRA_GROUP}」并入")
+        print(f"⚠️ live.txt 里没有「{ZB_EXTRA_TARGET}」分组，跳过「{ZB_EXTRA_GROUP}」并入")
         return lines
     ge = gs + 1
     while ge < len(lines) and not lines[ge].strip().endswith(",#genre#"):
@@ -786,24 +808,23 @@ def merge_zhibo_into_stable(lines: list[str], current_tag: str | None = None) ->
         if key in used:
             continue
         used.add(key)
-        new_rows.append([ent[0][0], [u for _n, us in ent]])
+        new_rows.append([ent[0][0], [u for _n, u in ent]])
     all_urls = sorted({u for _n, us in rows for u in us} | {u for _n, us in new_rows for u in us})
     if not all_urls:
         return lines
-    print(f"「{ZB_EXTRA_GROUP}」并入测速：{len(all_urls)} 条源,超时 {SPEED_TIMEOUT}s ...")
+    print(f"「{ZB_EXTRA_GROUP}」并入测速：{len(all_urls)} 条源，超时 {SPEED_TIMEOUT}s ...")
     t0 = time.time()
     speeds = probe_all(all_urls)
     ok = sum(1 for v in speeds.values() if v is not None)
-    print(f"测速完成：可用 {ok} 条 / 失败 {len(all_urls) - ok} 条,耗时 {time.time() - t0:.1f}s")
+    print(f"测速完成：可用 {ok} 条 / 失败 {len(all_urls) - ok} 条，耗时 {time.time() - t0:.1f}s")
     save_speed_report(current_tag, speeds)
+    reports = load_speed_reports()
     if current_tag:
-        reports = load_speed_reports()
         reports[current_tag] = speeds
-    else:
-        reports = {}
 
     def alive(u: str) -> bool:
         return u in speeds and speeds[u] is not None
+
     out, dropped, dead_channels = [], 0, []
     for name, urls in rows:
         keep_orig = [u for u in urls[:1] if alive(u)]
@@ -824,9 +845,9 @@ def merge_zhibo_into_stable(lines: list[str], current_tag: str | None = None) ->
             continue
         out += [f"{name},{u}" for u in live_urls]
     lines = lines[: gs + 1] + out + lines[ge:]
-    print(f"「{ZB_EXTRA_GROUP}」并入「{ZB_EXTRA_TARGET}」：同名频道 {hit_channels} 个（并入 {hit_sources} 条源）,新增频道 {len(new_rows)} 个,剔除无响应源 {dropped} 条")
+    print(f"「{ZB_EXTRA_GROUP}」并入「{ZB_EXTRA_TARGET}」：同名频道 {hit_channels} 个（并入 {hit_sources} 条源），新增频道 {len(new_rows)} 个，剔除无响应源 {dropped} 条")
     if dead_channels:
-        print(f"以下 {len(dead_channels)} 个频道所有源都不通,已整条删除：{'、'.join(dead_channels)}")
+        print(f"以下 {len(dead_channels)} 个频道所有源都不通，已整条删除：{'、'.join(dead_channels)}")
     return lines
 
 
@@ -876,9 +897,9 @@ def apply_group_ua(lines: list[str]) -> tuple[list[str], str | None]:
                 out.append(f"{name.strip()},{UA_PROXY_BASE}/p?u={enc}")
             else:
                 out.append(s)
-            m3u.append(f'#EXTINF:-1 group-title="{cur}",{name.strip()}')
-            m3u.append(f"#EXTVLCOPT:http-user-agent={ua}")
-            m3u.append(url.rstrip())
+                m3u.append(f'#EXTINF:-1 group-title="{cur}",{name.strip()}')
+                m3u.append(f"#EXTVLCOPT:http-user-agent={ua}")
+                m3u.append(url.rstrip())
             continue
         out.append(s)
     if UA_MODE == "m3u":
@@ -895,7 +916,7 @@ def parse_args(argv: list[str]) -> tuple[bool, str | None]:
         elif a.startswith("--net="):
             net = a.split("=", 1)[1].strip()
     if net and net not in SPEED_NET_TAGS:
-        print(f"⚠️ 未知线路 --net {net},可选：{'、'.join(SPEED_NET_TAGS)},已忽略")
+        print(f"⚠️ 未知线路 --net {net}，可选：{'、'.join(SPEED_NET_TAGS)}，已忽略")
         net = None
     return no_speed, net
 
@@ -927,10 +948,15 @@ def main():
         if net:
             px = SPEED_PROXY.get(net)
             print(f"本次线路：{SPEED_NET_TAGS[net]}（测速结果存入 {SPEED_REPORT_DIR}/{net}.json）"
-                  f",走代理 {px}" if px else ",直连")
+                  + (f"，走代理 {px}" if px else "，直连"))
             globals()["_CURRENT_PROXY"] = px or None
         final = match_and_speed_sort(final, net)
         final = merge_zhibo_into_stable(final, net)
+
+    # 港澳台、体育源这里你后续自行打开注释补函数
+    # final = merge_hk_into_news(final, net)
+    # sport_block = fetch_sport_group()
+    # final = insert_block_after_group(final, sport_block, HK_TARGET_GROUP)
 
     final, m3u_text = apply_group_ua(final)
     if m3u_text:
@@ -940,7 +966,7 @@ def main():
 
     final = apply_group_rename(final)
 
-    # 仅在【备用·央视频道 / 备用·卫视频道】组内去重，保留首次出现顺序
+    # 仅在【备用·央视频道 / 备用·卫视频道】组内去重，保留原有顺序，其余分组不动
     out = []
     seen = set()
     current_group = None
