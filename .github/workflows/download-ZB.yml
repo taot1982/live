@@ -11,6 +11,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: 预先备份旧文件里的【港台频道】区块
+        run: |
+          awk '/港台频道,[#]genre[#]/, /[#]genre[#]/ {print}' ZB.TXT > old_hktv.tmp
+
       - name: Download ZB.TXT
         env:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
@@ -19,20 +23,27 @@ jobs:
 
       - name: 删除指定分组
         run: |
-          sed -i '/广东电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
-          sed -i '/湖南电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
-          sed -i '/STV-体育/,/#genre#/{ /#genre#/!d }' ZB.TXT
-          sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
 
-      - name: 提取5GTV区块、改名港台频道，插入新闻频道前面
+      - name: 提取5GTV区块，无5GTV则复用旧的港台频道
         run: |
-          GEN="#genre#"
-          awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB.TXT > block.tmp
-          sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
-          sed -i 's/5GTV/港台频道/' block.tmp
-          awk -v g="$GEN" '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
+          awk '/5GTV,[#]genre[#]/, /[#]genre[#]/ {print}' ZB.TXT > new_5gtv.tmp
+          if [ -s new_5gtv.tmp ];then
+            echo "✅ 本次抓到5GTV，生成新港台频道"
+            sed -i 's/5GTV/港台频道/' new_5gtv.tmp
+            sed -i '/5GTV,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+            awk '/新闻频道,[#]genre[#]/ { system("cat new_5gtv.tmp"); print; next } 1' ZB.TXT > out.tmp
+          else
+            echo "⚠️ 没有抓到5GTV，沿用上次保存的港台频道"
+            # 先清除新文件里可能残留的港台频道，再插入旧的
+            sed -i '/港台频道,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+            awk '/新闻频道,[#]genre[#]/ { system("cat old_hktv.tmp"); print; next } 1' ZB.TXT > out.tmp
+          fi
           mv out.tmp ZB.TXT
-          rm -f block.tmp
+          rm -f new_5gtv.tmp old_hktv.tmp out.tmp
 
       - name: Commit & Push file
         run: |
