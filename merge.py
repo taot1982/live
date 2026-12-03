@@ -68,22 +68,17 @@ SPEED_TEST_GROUPS = {
     "备用·央视频道,#genre#",
     "备用·卫视频道,#genre#"
 }
-TEST_TIMEOUT = 3
-MAX_WORKERS = 12  # 并发数量，Action 里不要开太大
+TEST_TIMEOUT = 1.5
+MAX_WORKERS = 24  # 提速并发
 
 
 def check_url_ok(url: str) -> bool:
     try:
-        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": GZ_UA})
-        with urllib.request.urlopen(req, timeout=TEST_TIMEOUT):
-            return True
+        req = urllib.request.Request(url, headers={"User-Agent": GZ_UA})
+        with urllib.request.urlopen(req, timeout=TEST_TIMEOUT) as r:
+            return r.getcode() < 400
     except Exception:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": GZ_UA})
-            with urllib.request.urlopen(req, timeout=TEST_TIMEOUT) as r:
-                return r.getcode() < 400
-        except Exception:
-            return False
+        return False
 
 
 def batch_check_urls(rows: list[str]) -> list[str]:
@@ -600,6 +595,71 @@ def sort_aliyun_block(lines: list[str]) -> list[str]:
     return out
 
 
+def inject_live_tvbox_1(final_lines: list[str]) -> list[str]:
+    """
+    读取 live_tvbox-1.txt
+    里面的【备用央视】全部放到 备用·央视频道,#genre# 分组头部
+    里面的【备用卫视】全部放到 备用·卫视频道,#genre# 分组头部
+    保持各自内部原有顺序
+    """
+    inject_file = "live_tvbox-1.txt"
+    src_lines = read_lines(inject_file)
+    if src_lines is None:
+        print(f"⚠️ {inject_file} 不存在，跳过注入")
+        return final_lines
+
+    inject_cctv = []
+    inject_ws = []
+    in_cctv = False
+    in_ws = False
+    for s in src_lines:
+        s_strip = s.strip()
+        if s_strip == "备用·央视频道,#genre#":
+            in_cctv = True
+            in_ws = False
+            continue
+        elif s_strip == "备用·卫视频道,#genre#":
+            in_cctv = False
+            in_ws = True
+            continue
+        elif s_strip.endswith(",#genre#"):
+            in_cctv = False
+            in_ws = False
+            continue
+
+        if in_cctv and "," in s_strip:
+            inject_cctv.append(s)
+        elif in_ws and "," in s_strip:
+            inject_ws.append(s)
+
+    out = []
+    i = 0
+    while i < len(final_lines):
+        line = final_lines[i]
+        s = line.strip()
+        out.append(line)
+        i += 1
+
+        if s == "备用·央视频道,#genre#":
+            out.extend(inject_cctv)
+            while i < len(final_lines):
+                nxt = final_lines[i].strip()
+                if nxt.endswith(",#genre#"):
+                    break
+                out.append(final_lines[i])
+                i += 1
+        elif s == "备用·卫视频道,#genre#":
+            out.extend(inject_ws)
+            while i < len(final_lines):
+                nxt = final_lines[i].strip()
+                if nxt.endswith(",#genre#"):
+                    break
+                out.append(final_lines[i])
+                i += 1
+    print(f"✅ 注入：备用央视 {len(inject_cctv)} 条，备用卫视 {len(inject_ws)} 条")
+    return out
+
+
 def main():
     if "--check" in sys.argv[1:]:
         check_tvbox_groups(TVBOX_FILE)
@@ -625,71 +685,6 @@ def main():
         print(f"已生成带 UA 的播放列表：{UA_M3U_FILE}")
 
     final = apply_group_rename(final)
-
-    def inject_live_tvbox_1(final_lines: list[str]) -> list[str]:
-        """
-        读取 live_tvbox-1.txt
-        里面的【备用央视】全部放到 备用·央视频道,#genre# 分组头部
-        里面的【备用卫视】全部放到 备用·卫视频道,#genre# 分组头部
-        保持各自内部原有顺序
-        """
-        inject_file = "live_tvbox-1.txt"
-        src_lines = read_lines(inject_file)
-        if src_lines is None:
-            print(f"⚠️ {inject_file} 不存在，跳过注入")
-            return final_lines
-
-        inject_cctv = []
-        inject_ws = []
-        in_cctv = False
-        in_ws = False
-        for s in src_lines:
-            s_strip = s.strip()
-            if s_strip == "备用·央视频道,#genre#":
-                in_cctv = True
-                in_ws = False
-                continue
-            elif s_strip == "备用·卫视频道,#genre#":
-                in_cctv = False
-                in_ws = True
-                continue
-            elif s_strip.endswith(",#genre#"):
-                in_cctv = False
-                in_ws = False
-                continue
-
-            if in_cctv and "," in s_strip:
-                inject_cctv.append(s)
-            elif in_ws and "," in s_strip:
-                inject_ws.append(s)
-
-        out = []
-        i = 0
-        while i < len(final_lines):
-            line = final_lines[i]
-            s = line.strip()
-            out.append(line)
-            i += 1
-
-            if s == "备用·央视频道,#genre#":
-                out.extend(inject_cctv)
-                while i < len(final_lines):
-                    nxt = final_lines[i].strip()
-                    if nxt.endswith(",#genre#"):
-                        break
-                    out.append(final_lines[i])
-                    i += 1
-            elif s == "备用·卫视频道,#genre#":
-                out.extend(inject_ws)
-                while i < len(final_lines):
-                    nxt = final_lines[i].strip()
-                    if nxt.endswith(",#genre#"):
-                        break
-                    out.append(final_lines[i])
-                    i += 1
-        print(f"✅ 注入：备用央视 {len(inject_cctv)} 条，备用卫视 {len(inject_ws)} 条")
-        return out
-
 
     # 稳定源·阿里云服 CCTV 固定顺序排序
     final = sort_aliyun_block(final)
