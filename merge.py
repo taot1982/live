@@ -263,7 +263,7 @@ def fetch_stable_group_from_remote() -> dict | None:
 
 
 def clean_group_name(s: str) -> str:
-    """纯字符串清洗,替代危险正则,彻底规避区间报错"""
+def clean_name(s: str) -> str:
     for ch in [" ", "·", "・", "•", ".", "．", "-"]:
         s = s.replace(ch, "")
     return s.strip().upper()
