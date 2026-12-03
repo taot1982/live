@@ -55,11 +55,6 @@ ZB_EXTRA_FILE = "zhibo.txt"
 ZB_EXTRA_GROUP = "央视咪咕"
 ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 
-# ========== 跨组匹配 + 测速排序 ==========
-def is_tel_or_unicom(group_name: str) -> bool:
-    return group_name.endswith("电信") or group_name.endswith("联通")
-MATCH_TARGET_GROUPS = ("央视频道", "卫视频道")
-
 # ========== 测速参数【优化提速版】 ==========
 SPEED_TIMEOUT = 4.0
 SPEED_WORKERS = 48
@@ -236,19 +231,6 @@ def parse_tvbox_groups(lines: list[str]) -> list[dict]:
     return groups
 
 
-def fetch_stable_group_from_remote() -> dict | None:
-    for url in TVBOX_REMOTE_URLS:
-        print(f"本地缺稳定源，尝试远端产物：{url}")
-        txt = fetch_text(url)
-        if not txt:
-            continue
-        for g in parse_tvbox_groups(txt.splitlines()):
-            if "稳定源" in g["name"] and g["rows"]:
-                print(f"远端取到稳定源分组「{g['name']}」：{len(g['rows'])} 个频道")
-                return g
-        print(f"   该地址里没有稳定源分组")
-    return None
-
 
 def tvbox_should_keep(group_name: str) -> bool:
     flat = re.sub(r"[\s·・•.．_\-]+", "", group_name)
@@ -256,15 +238,6 @@ def tvbox_should_keep(group_name: str) -> bool:
         flat.startswith(re.sub(r"[\s·・•.．_\-]+", "", k))
         for k in TVBOX_KEEP_GROUPS
     )
-
-
-def save_stable_cache(rows: list[str]) -> None:
-    try:
-        with open(STABLE_CACHE, "w", encoding="utf-8", newline="\n") as f:
-            f.write(f"{TVBOX_RENAME['稳定源']},#genre#\n" + "\n".join(rows) + "\n")
-        print(f"稳定源已缓存：{STABLE_CACHE}（{len(rows)} 个频道）")
-    except Exception as e:
-        print(f"⚠️ 稳定源缓存写入失败：{e}")
 
 
 def load_stable_cache() -> list[str] | None:
@@ -275,76 +248,11 @@ def load_stable_cache() -> list[str] | None:
     return rows or None
 
 
-def check_tvbox_groups(file_path: str) -> None:
-    lines = read_lines(file_path)
-    if lines is None:
-        print(f"⚠️ 读不到 {file_path}")
-        return
-    print(f"诊断 {file_path}：共 {len(lines)} 行")
-    groups = parse_tvbox_groups(lines)
-    for g in groups:
-        keep = tvbox_should_keep(g["name"])
-        mark = "保留" if keep else "跳过"
-        print(f"  [{mark}] {g['name']!r}  {len(g['rows'])} 个频道")
-    if not any("稳定源" in g["name"] for g in groups):
-        print("  ⚠️ 整个文件里没有含「稳定源」字样的分组")
-        for raw in lines:
-            if "稳定" in raw or "阿里云" in raw:
-                print(f"     疑似相关行：{raw.strip()!r}")
-                break
-
-
 def tvbox_out_group_name(name: str) -> str:
     for kw, fixed in TVBOX_RENAME.items():
         if kw in name:
             return fixed
     return name
-
-
-def extract_cctv_migu(file_path: str) -> list[str]:
-    lines = read_lines(file_path)
-    if lines is None:
-        print(f"⚠️ 文件 {file_path} 不存在，跳过前三分组")
-        return []
-    groups = parse_tvbox_groups(lines)
-    hits = [g for g in groups if tvbox_should_keep(g["name"])]
-    if not hits:
-        print(f"⚠️ {file_path} 里没有白名单分组（{'、'.join(TVBOX_KEEP_GROUPS)}），跳过")
-        print(f"   文件现有分组：{'、'.join(g['name'] for g in groups[:12])}")
-        return []
-    primary = [g for g in hits if "稳定源" in g["name"]]
-    others = [g for g in hits if "稳定源" not in g["name"]]
-    chosen, chosen_names = [], set()
-    for g in primary + others:
-        out_name = tvbox_out_group_name(g["name"])
-        if out_name in chosen_names:
-            continue
-        chosen_names.add(out_name)
-        chosen.append((g, out_name))
-        if len(chosen) == 3:
-            break
-    if not primary and TVBOX_REMOTE_URLS:
-        remote = fetch_stable_group_from_remote()
-        if remote:
-            primary = [remote]
-            chosen.insert(0, (remote, tvbox_out_group_name(remote["name"])))
-    if not primary:
-        cache_rows = load_stable_cache()
-        if cache_rows:
-            chosen.insert(0, ({"name": TVBOX_RENAME["稳定源"], "rows": cache_rows}, TVBOX_RENAME["稳定源"]))
-            print(f"⚠️ {file_path} 里本次没有「稳定源·…」分组，已用本地缓存兜底")
-        else:
-            print(f"⚠️ {file_path} 里没有稳定源分组，无远端、无缓存")
-    else:
-        save_stable_cache(primary[0]["rows"])
-    out = []
-    for g, out_name in chosen:
-        if out_name != g["name"]:
-            print(f"分组改名：{g['name']} → {out_name}")
-        out.append(f"{out_name},#genre#")
-        out.extend(g["rows"])
-    print(f"{file_path} 提取 {len(chosen)} 个分组：{'、'.join(n for _g, n in chosen)}")
-    return out
 
 
 def extract_shanghai(file_path: str) -> list[str]:
@@ -954,10 +862,6 @@ def main():
         final = match_and_speed_sort(final, net)
         final = merge_zhibo_into_stable(final, net)
 
-    # 港澳台、体育源这里你后续自行打开注释补函数
-    # final = merge_hk_into_news(final, net)
-    # sport_block = fetch_sport_group()
-    # final = insert_block_after_group(final, sport_block, HK_TARGET_GROUP)
 
     final, m3u_text = apply_group_ua(final)
     if m3u_text:
