@@ -107,13 +107,16 @@ def carry_over_multicast(items, prev_groups):
     new_items, order = items.copy(), [i["group"] for i in items]
     for g in prev_groups:
         gn = g["group"]
-        if gn in have or not g["items"] or MULTICAST_KEYWORD not in gn: continue
-        pos = min(len(order), len(order)) if order else 0
-        insert = [{"group": gn, "name": n, "url": u} for n,u in g["items"]]
-        new_items[pos:pos] = insert
-        order.insert(pos, gn)
-        have.add(gn)
-        print(f"[CARRY组播] 本次无「{gn}」，沿用旧文件 {len(g['items'])} 条", file=sys.stderr)
+        if gn in have or not g["items"]:
+            continue
+        # 地方组播判定：包含组播，并且分组名 != "组播"
+        if MULTICAST_KEYWORD in gn and gn != MULTICAST_KEYWORD:
+            pos = min(len(order), len(order)) if order else 0
+            insert = [{"group": gn, "name": n, "url": u} for n,u in g["items"]]
+            new_items[pos:pos] = insert
+            order.insert(pos, gn)
+            have.add(gn)
+            print(f"[CARRY地方组播] 本次无「{gn}」，沿用旧文件 {len(g['items'])} 条", file=sys.stderr)
     return new_items
 
 def write_file(path, text):
