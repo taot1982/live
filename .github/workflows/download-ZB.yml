@@ -11,7 +11,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 预先备份旧文件里的【港台频道】区块
+      - name: 预先备份当前仓库里【港台频道】整块源
         run: |
           awk '/港台频道,[#]genre[#]/, /[#]genre[#]/ {print}' ZB.TXT > old_hktv.tmp
 
@@ -28,17 +28,19 @@ jobs:
           sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
           sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
 
-      - name: 提取5GTV区块，无5GTV则复用旧的港台频道
+      - name: 提取5GTV区块，无5GTV则复用旧港台频道
         run: |
           awk '/5GTV,[#]genre[#]/, /[#]genre[#]/ {print}' ZB.TXT > new_5gtv.tmp
           if [ -s new_5gtv.tmp ];then
-            echo "✅ 本次抓到5GTV，生成新港台频道"
+            echo "✅ 抓到5GTV，转为港台频道"
             sed -i 's/5GTV/港台频道/' new_5gtv.tmp
+            # 删除原文件内自带的5GTV区块
             sed -i '/5GTV,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+            # 插入到新闻频道前面
             awk '/新闻频道,[#]genre[#]/ { system("cat new_5gtv.tmp"); print; next } 1' ZB.TXT > out.tmp
           else
-            echo "⚠️ 没有抓到5GTV，沿用上次保存的港台频道"
-            # 先清除新文件里可能残留的港台频道，再插入旧的
+            echo "⚠️ 本次无5GTV，复用旧的港台频道"
+            # 先清除新ZB里自带的港台频道，防止重复
             sed -i '/港台频道,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
             awk '/新闻频道,[#]genre[#]/ { system("cat old_hktv.tmp"); print; next } 1' ZB.TXT > out.tmp
           fi
