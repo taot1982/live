@@ -979,9 +979,15 @@ def main():
         lines = read_lines(fname)
         if not lines:
             continue
-        for ch_name, ch_url in parse_txt_lines(lines):
-            if ch_url.startswith(MULTICAST_SCHEMES) or "组播" in ch_name:
-                pool.append( (ch_name, ch_url) )
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith("#") or ",#genre#" in line:
+                continue
+            if "," not in line:
+                continue
+        ch_name, ch_url = line.split(",", 1)
+        if ch_url.startswith(MULTICAST_SCHEMES) or "组播" in ch_name:
+            pool.append( (ch_name, ch_url) )
                 
     # 组播源分拣，筛选CCTV/卫视，去重
     backup_add = []
