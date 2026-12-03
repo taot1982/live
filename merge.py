@@ -136,7 +136,7 @@ def fetch_text(url: str, timeout: int = 25) -> str | None:
 
 
 def read_lines(file_path: str) -> list[str] | None:
-    """统一读文件，兼容 BOM / GBK"""
+    """统一读文件,兼容 BOM / GBK"""
     for enc in ("utf-8-sig", "utf-8", "gb18030"):
         try:
             with open(file_path, "r", encoding=enc) as f:
