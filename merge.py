@@ -58,6 +58,7 @@ ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 
 # ========== 跨组匹配 + 测速排序 ==========
 MATCH_SOURCE_GROUPS = ()
+MULTICAST_SCHEMES = ("udp://", "rtsp://", "igmp://")
 MATCH_TARGET_GROUPS = ("央视频道", "卫视频道")
 
 # ========== 测速参数【优化提速版】 ==========
@@ -964,8 +965,55 @@ def main():
         with open(UA_M3U_FILE, "w", encoding="utf-8", newline="\n") as f:
             f.write(m3u_text)
         print(f"已生成带 UA 的播放列表：{UA_M3U_FILE}")
+    # 构建组播候选池：全部文件内udp/rtsp/igmp 或者名称含组播的频道
+    pool = []
+    all_source_files = [
+        IPASD_FILE,
+        IPTV_FILE,
+        ZB_FILE,
+        TVBOX_FILE,
+       SHIPTV_FILE
+    ]
+
+    for fname in all_source_files:
+        lines = read_lines(fname)
+        if not lines:
+            continue
+        for ch_name, ch_url in parse_txt_lines(lines):
+            if ch_url.startswith(MULTICAST_SCHEMES) or "组播" in ch_name:
+                pool.append( (ch_name, ch_url) )
+                
+    # 组播源分拣，筛选CCTV/卫视，去重
+    backup_add = []
+    seen_name = set()
+    for ch_name, ch_url in pool:
+        # 过滤：只收CCTV、卫视相关组播
+        if not ("CCTV" in ch_name or "卫视" in ch_name):
+            continue
+        nk = normalize_name(ch_name)
+        if nk in seen_name:
+            continue
+        seen_name.add(nk)
+        backup_add.append(f"{ch_name},{ch_url}")
 
     final = apply_group_rename(final)
+
+    # 把筛选好的组播源插入【备用·央视频道】分组头部
+    new_final = []
+    in_backup = False
+    inserted = False
+    for line in final:
+        new_final.append(line)
+        if line == "备用·央视频道,#genre#":
+            in_backup = True
+            continue
+        if in_backup and line.endswith(",#genre#") and not inserted:
+            new_final += backup_add
+            inserted = True
+            in_backup = False
+    if not inserted:
+        new_final += backup_add
+    final = new_final
 
     # ===================== 新增：组播源分拣并入备用分组【组播不测速、仅去重，放前列】 =====================
     TAG_BACKUP_CCTV = "备用·央视频道,#genre#"
