@@ -694,6 +694,9 @@ def main():
     # 稳定源·阿里云服 CCTV 固定顺序排序
     final = sort_aliyun_block(final)
 
+    # 注入 live_tvbox-1.txt 的备用源
+    final = inject_live_tvbox_1(final)
+
     # 备用两个分组：去重 + 并发测速剔除无效源
     final = process_speed_test_block(final)
 
