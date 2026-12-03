@@ -30,10 +30,8 @@ jobs:
             echo "✅ 成功抓到5GTV分组，开始处理"
             # 删除指定分组
             sed -i '/广东电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
-            sed -i '/湖南电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
             sed -i '/STV-体育/,/#genre#/{ /#genre#/!d }' ZB.TXT
-            sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
-            sed -i '/新闻频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
+            sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TX     
 
             # 删除原文件里的5GTV分组
             sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
