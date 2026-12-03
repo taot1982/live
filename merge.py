@@ -4,6 +4,7 @@
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
 【昨日稳定原版 + 读文件脏字符容错修复 + 备用分组内去重】
+【新增：live_tvbox.txt 地方组播内央视/卫视自动迁移至备用·央视频道/备用·卫视频道置顶】
 """
 import json
 import os
@@ -22,6 +23,10 @@ TVBOX_FILE = "live_tvbox.txt"
 SHIPTV_FILE = "shiptv.txt"     # 上海频道源文件
 OUTPUT = "live.txt"
 # ========================================
+
+# 地方组播迁移正则
+RE_CCTV = re.compile(r"CCTV|中央|央视", re.IGNORECASE)
+RE_WEISHI = re.compile(r"卫视", re.IGNORECASE)
 
 # 贵州电信组播源（央视+卫视），取 CCTV-1 之后的部分，改名为「超高清·央视卫视」
 GZ_URL = "https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/%E7%BB%84%E6%92%AD_%E5%8C%97%E4%BA%AC%E8%81%94%E9%80%9A.txt"
@@ -343,6 +348,78 @@ def extract_cctv_migu(file_path: str) -> list[str]:
         out.append(f"{out_name},#genre#")
         out.extend(g["rows"])
     print(f"{file_path} 提取 {len(chosen)} 个分组：{'、'.join(n for _g, n in chosen)}")
+    return out
+
+
+# ========== 【新增】读取 live_tvbox.txt 地方组播，摘央视卫视 ==========
+def read_tvbox_localgroup_move(filepath: str):
+    lines = read_lines(filepath)
+    if lines is None:
+        return [], []
+    move_cctv = []
+    move_weishi = []
+    in_local_group = False
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if "#genre#" in line:
+            if "地方组播" in line:
+                in_local_group = True
+            else:
+                in_local_group = False
+            continue
+        if in_local_group:
+            if "," not in line:
+                continue
+            name, url = line.split(",", 1)
+            name = name.strip()
+            url = url.strip()
+            if RE_CCTV.search(name):
+                move_cctv.append(f"{name},{url}")
+            elif RE_WEISHI.search(name):
+                move_weishi.append(f"{name},{url}")
+            # 地方组播其余频道直接丢弃
+    return move_cctv, move_weishi
+
+
+# ========== 【新增】把源插入指定分组头部，自动去重url ==========
+def prepend_items_to_group_lines(all_lines: list[str], group_tag: str, add_items: list[str]) -> list[str]:
+    if not add_items:
+        return all_lines
+    out = []
+    idx = None
+    # 找到分组标记行位置
+    for i, l in enumerate(all_lines):
+        if l.strip() == group_tag:
+            idx = i
+            break
+    # 先提取已有url，防止重复
+    exist_url = set()
+    if idx is not None:
+        j = idx + 1
+        while j < len(all_lines) and not all_lines[j].strip().endswith(",#genre#"):
+            ll = all_lines[j].strip()
+            if "," in ll:
+                u = ll.split(",",1)[1].strip()
+                exist_url.add(u)
+            j += 1
+    # 过滤新增项目，剔除重复url
+    new_add = []
+    for row in add_items:
+        if "," not in row:
+            continue
+        u = row.split(",",1)[1].strip()
+        if u not in exist_url:
+            exist_url.add(u)
+            new_add.append(row)
+    if not new_add:
+        return all_lines
+    if idx is None:
+        # 分组不存在，新建分组放最前面
+        return [group_tag] + new_add + all_lines
+    # 插入到分组标记下一行
+    out = all_lines[:idx+1] + new_add + all_lines[idx+1:]
     return out
 
 
@@ -965,6 +1042,15 @@ def main():
         print(f"已生成带 UA 的播放列表：{UA_M3U_FILE}")
 
     final = apply_group_rename(final)
+
+    # ==========【新增】在改名之后，插入地方组播摘出来的源到备用分组头部 ==========
+    move_cctv_list, move_weishi_list = read_tvbox_localgroup_move(TVBOX_FILE)
+    if move_cctv_list:
+        final = prepend_items_to_group_lines(final, "备用·央视频道,#genre#", move_cctv_list)
+        print(f"✅ 从live_tvbox.txt地方组播提取央视 {len(move_cctv_list)} 条，置顶进【备用·央视频道】")
+    if move_weishi_list:
+        final = prepend_items_to_group_lines(final, "备用·卫视频道,#genre#", move_weishi_list)
+        print(f"✅ 从live_tvbox.txt地方组播提取卫视 {len(move_weishi_list)} 条，置顶进【备用·卫视频道】")
 
     # 仅在【备用·央视频道 / 备用·卫视频道】组内去重，保留原有顺序，其余分组不动
     out = []
