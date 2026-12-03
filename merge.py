@@ -118,7 +118,7 @@ def zb_should_drop(group_name: str) -> bool:
 
 
 def fetch_text(url: str, timeout: int = 25) -> str | None:
-    """直连抓文本，失败返回 None"""
+    """直连抓文本,失败返回 None"""
     try:
         req_headers = {"User-Agent": GZ_UA, "Accept": "*/*"}
         resp = requests.get(url, headers=req_headers, timeout=timeout)
