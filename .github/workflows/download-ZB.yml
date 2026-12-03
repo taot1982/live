@@ -11,29 +11,42 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: 备份当前仓库内旧版 ZB.TXT
+        run: |
+          cp ZB.TXT ZB_OLD.bak
+
       - name: Download ZB.TXT
         env:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
         run: |
           curl -fsSL -m 20 "${ZB_TARGET_URL}" -o ZB.TXT
 
-      - name: 删除指定分组
-        run: |
-          sed -i '/广东电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
-          sed -i '/湖南电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
-          sed -i '/STV-体育/,/#genre#/{ /#genre#/!d }' ZB.TXT
-          sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
-          sed -i '/新闻频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
-
-      - name: 提取5GTV区块、改名港台频道，插入新闻频道前面
+      - name: 提取5GTV区块，判断是否抓到
         run: |
           GEN="#genre#"
           awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB.TXT > block.tmp
-          sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
-          sed -i 's/5GTV/港台频道/' block.tmp
-          awk -v g="$GEN" '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
-          mv out.tmp ZB.TXT
-          rm -f block.tmp
+          # 判断区块文件是否非空
+          if [ -s block.tmp ]; then
+            echo "✅ 成功抓到5GTV分组，开始处理"
+            # 删除指定分组
+            sed -i '/广东电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
+            sed -i '/湖南电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
+            sed -i '/STV-体育/,/#genre#/{ /#genre#/!d }' ZB.TXT
+            sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
+            sed -i '/新闻频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
+
+            # 删除原文件里的5GTV分组
+            sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
+            # 分组名替换 5GTV → 港台频道
+            sed -i 's/5GTV/港台频道/' block.tmp
+            # 插入到新闻频道前面
+            awk -v g="$GEN" '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
+            mv out.tmp ZB.TXT
+          else
+            echo "❌ 本次没有抓到5GTV分组，回退旧版本"
+            cp ZB_OLD.bak ZB.TXT
+          fi
+          rm -f block.tmp out.tmp ZB_OLD.bak
 
       - name: Commit & Push file
         run: |
