@@ -65,5 +65,7 @@ jobs:
             echo "No file changes, skip commit"
           else
             git commit -m "Auto update [skip ci]"
-            git push
+            git fetch origin
+            git pull origin main --rebase
+            git push origin main
           fi
