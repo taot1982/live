@@ -986,7 +986,9 @@ def main():
             if "," not in line:
                 continue
             ch_name, ch_url = line.split(",", 1)
-            if ch_url.startswith(MULTICAST_SCHEMES) or "组播" in ch_name:
+            # 匹配 /rtp/、239.、229. 代理转发组播
+            if "/rtp/" in ch_url or "239." in ch_url or "229." in ch_url:
+                print(f"🎯命中代理组播：{ch_name} -> {ch_url[:100]}")
                 pool.append( (ch_name, ch_url) )
 
     # 新增日志，排错用
