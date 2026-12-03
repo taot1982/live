@@ -23,18 +23,18 @@ jobs:
 
       - name: 提取5GTV区块，判断是否抓到
         run: |
-          GEN="#genre#"
+          GEN='\#genre\#'
           awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB.TXT > block.tmp
           # 判断区块文件是否非空
           if [ -s block.tmp ]; then
             echo "✅ 成功抓到5GTV分组，开始处理"
             # 删除指定分组
-            sed -i '/广东电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
-            sed -i '/STV-体育/,/#genre#/{ /#genre#/!d }' ZB.TXT
-            sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TX     
+            sed -i "/广东电信组播/,$GEN{ /$GEN/!d }" ZB.TXT
+            sed -i "/STV-体育/,$GEN{ /$GEN/!d }" ZB.TXT
+            sed -i "/其他频道/,$GEN{ /$GEN/!d }" ZB.TXT
 
             # 删除原文件里的5GTV分组
-            sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
+            sed -i "/5GTV/,$GEN{ /$GEN/!d }" ZB.TXT
             # 分组名替换 5GTV → 港台频道
             sed -i 's/5GTV/港台频道/' block.tmp
             # 插入到新闻频道前面
