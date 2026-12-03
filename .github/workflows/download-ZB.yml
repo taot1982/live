@@ -1,8 +1,8 @@
 name: Download ZB.TXT
 on:
-  workflow_dispatch:
+  workflow_dispatch:  # 手动触发
   schedule:
-    - cron: '0 */4 * * *'
+    - cron: '0 */4 * * *' # UTC时间 每4小时自动运行
 
 jobs:
   download_job:
@@ -11,40 +11,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 备份旧版ZB.TXT
-        run: |
-          cp ZB.TXT ZB_BAK.tmp
-
       - name: Download ZB.TXT
         env:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
         run: |
           curl -fsSL -m 20 "${ZB_TARGET_URL}" -o ZB.TXT
 
-      - name: 处理5GTV分组，无5GTV则回退
+      - name: 删除指定分组
         run: |
-          # 提取5GTV整块
-          awk '/5GTV,[#]genre[#]/, /[#]genre[#]/ {print}' ZB.TXT > block.tmp
-          if [ -s block.tmp ];then
-            echo "✅ 检测到5GTV分组，开始处理"
-            # 删除指定分组
-            sed -i '/广东电信组播,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            sed -i '/湖南电信组播,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            sed -i '/STV-体育,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            sed -i '/其他频道,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            sed -i '/新闻频道,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            # 删除原文件内5GTV区块
-            sed -i '/5GTV,[#]genre[#]/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            # 改名
-            sed -i 's/5GTV/港台频道/' block.tmp
-            # 插入到新闻频道前面
-            awk '/新闻频道,[#]genre[#]/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
-            mv out.tmp ZB.TXT
-          else
-            echo "❌ 本次下载没有5GTV分组，回退旧文件"
-            cp ZB_BAK.tmp ZB.TXT
-          fi
-          rm -f block.tmp out.tmp ZB_BAK.tmp
+          sed -i '/广东电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/湖南电信组播/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/STV-体育/,/#genre#/{ /#genre#/!d }' ZB.TXT
+          sed -i '/其他频道/,/#genre#/{ /#genre#/!d }' ZB.TXT
+
+      - name: 提取5GTV区块、改名港台频道，插入新闻频道前面
+        run: |
+          GEN="#genre#"
+          awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB.TXT > block.tmp
+          sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
+          sed -i 's/5GTV/港台频道/' block.tmp
+          awk -v g="$GEN" '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
+          mv out.tmp ZB.TXT
+          rm -f block.tmp
 
       - name: Commit & Push file
         run: |
