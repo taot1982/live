@@ -5,13 +5,14 @@
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
 精简版：移除全部测速，稳定源无则跳过
 新增：稳定源·阿里云服 组内 CCTV 固定顺序排序
-新增：备用·央视频道、备用·卫视频道 组内去重 + 测速剔除无效源
+新增：备用·央视频道、备用·卫视频道 组内去重 + 并发测速剔除无效源
 """
 import os
 import re
 import sys
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # ========== 和仓库文件名严格对齐 ==========
 ZB_FILE = "ZB.TXT"
@@ -68,6 +69,7 @@ SPEED_TEST_GROUPS = {
     "备用·卫视频道,#genre#"
 }
 TEST_TIMEOUT = 3
+MAX_WORKERS = 12  # 并发数量，Action 里不要开太大
 
 
 def check_url_ok(url: str) -> bool:
@@ -77,12 +79,39 @@ def check_url_ok(url: str) -> bool:
             return True
     except Exception:
         try:
-            # HEAD 被拦截时降级 GET 少量
             req = urllib.request.Request(url, headers={"User-Agent": GZ_UA})
             with urllib.request.urlopen(req, timeout=TEST_TIMEOUT) as r:
                 return r.getcode() < 400
         except Exception:
             return False
+
+
+def batch_check_urls(rows: list[str]) -> list[str]:
+    """批量并发测速，保持原有顺序，过滤失效"""
+    task_map = {}
+    for row in rows:
+        if "," not in row:
+            task_map[row] = None
+            continue
+        _, url = row.split(",", 1)
+        task_map[row] = url.strip()
+
+    ok_set = set()
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        future_to_row = {
+            executor.submit(check_url_ok, url): row
+            for row, url in task_map.items()
+            if url is not None
+        }
+        for future in as_completed(future_to_row):
+            row = future_to_row[future]
+            try:
+                if future.result():
+                    ok_set.add(row)
+            except Exception:
+                pass
+    # 按原来顺序返回有效的
+    return [r for r in rows if task_map[r] is None or r in ok_set]
 
 
 def process_aliyun_group(group_lines: list[str]) -> list[str]:
@@ -538,15 +567,8 @@ def process_speed_test_block(lines: list[str]) -> list[str]:
                     seen_set.add(next_line)
                     block.append(lines[i])
                 i += 1
-            ok_block = []
-            for row in block:
-                if "," not in row:
-                    ok_block.append(row)
-                    continue
-                name, url = row.split(",", 1)
-                if check_url_ok(url.strip()):
-                    ok_block.append(row)
-            print(f"✅ {l}：去重+测速后保留 {len(ok_block)} / {len(block)}")
+            ok_block = batch_check_urls(block)
+            print(f"✅ {l}：去重+并发测速后保留 {len(ok_block)} / {len(block)}")
             out.extend(ok_block)
         else:
             out.append(lines[i])
@@ -607,7 +629,7 @@ def main():
     # 稳定源·阿里云服 CCTV 固定顺序排序
     final = sort_aliyun_block(final)
 
-    # 备用两个分组：去重 + 测速剔除无效源
+    # 备用两个分组：去重 + 并发测速剔除无效源
     final = process_speed_test_block(final)
 
     with open(OUTPUT, "w", encoding="utf-8", newline="\n") as f:
