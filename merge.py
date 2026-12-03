@@ -671,24 +671,24 @@ def main():
             i += 1
 
            if s == "备用·央视频道,#genre#":
-                # 分组头之后先放注入的央视源
-                out.extend(inject_cctv)
-                # 跳过直到下一个分组头，继续追加原有频道
-                while i < len(final_lines):
-                    nxt = final_lines[i].strip()
-                    if nxt.endswith(",#genre#"):
-                        break
-                    out.append(final_lines[i])
-                    i += 1
+               # 分组头之后先放注入的央视源
+               out.extend(inject_cctv)
+               # 跳过直到下一个分组头，继续追加原有频道
+               while i < len(final_lines):
+                   nxt = final_lines[i].strip()
+                   if nxt.endswith(",#genre#"):
+                       break
+                   out.append(final_lines[i])
+                   i += 1
 
-            elif s == "备用·卫视频道,#genre#":
-                out.extend(inject_ws)
-                while i < len(final_lines):
-                    nxt = final_lines[i].strip()
-                    if nxt.endswith(",#genre#"):
-                        break
-                    out.append(final_lines[i])
-                    i += 1
+          elif s == "备用·卫视频道,#genre#":
+              out.extend(inject_ws)
+              while i < len(final_lines):
+                  nxt = final_lines[i].strip()
+                  if nxt.endswith(",#genre#"):
+                      break
+                  out.append(final_lines[i])
+                  i += 1
         print(f"✅ 注入：备用央视 {len(inject_cctv)} 条，备用卫视 {len(inject_ws)} 条")
         return out
 
