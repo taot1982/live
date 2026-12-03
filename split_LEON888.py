@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 提取 live_tvbox.txt 里面包含【组播】的分组
-按频道名称区分：备用央视 / 备用卫视
+按频道名称区分：备用·央视频道 / 备用·卫视频道
 保留原出现顺序，输出 live_tvbox-1.txt
 """
 import re
@@ -51,15 +51,15 @@ def main():
             ws_list.append(line)
 
     out = []
-    out.append("备用央视,#genre#")
+    out.append("备用·央视频道,#genre#")
     out.extend(cctv_list)
-    out.append("备用卫视,#genre#")
+    out.append("备用·卫视频道,#genre#")
     out.extend(ws_list)
 
     with open(OUT_FILE, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")
 
-    print(f"完成！备用央视：{len(cctv_list)} 条，备用卫视：{len(ws_list)} 条")
+    print(f"完成！备用·央视频道：{len(cctv_list)} 条，备用·卫视频道：{len(ws_list)} 条")
     print(f"输出：{OUT_FILE}")
 
 
