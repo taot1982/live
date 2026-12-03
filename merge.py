@@ -32,7 +32,7 @@ GZ_GROUP_NAME = "超高清·央视卫视"
 GZ_UA = "okhttp/6.0"
 
 # CCTV5+ 的频道名写法不统一：CCTV5+体育赛事 / CCTV5+ 体育赛事 / CCTV5+,体育赛事
-CCTV5_PLUS_RE = re.compile(r"^\s*CCTV5+")
+CCTV5_PLUS_RE = re.compile(r"^\s*CCTV5\+")
 # 从 CCTV-1 开始保留（(?!\d) 避免把 CCTV-10~17 误当成 CCTV-1）
 CCTV1_RE = re.compile(r"^CCTV-?1(?!\d)")
 
