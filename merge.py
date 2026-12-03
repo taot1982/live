@@ -985,9 +985,9 @@ def main():
                 continue
             if "," not in line:
                 continue
-        ch_name, ch_url = line.split(",", 1)
-        if ch_url.startswith(MULTICAST_SCHEMES) or "组播" in ch_name:
-            pool.append( (ch_name, ch_url) )
+            ch_name, ch_url = line.split(",", 1)
+            if ch_url.startswith(MULTICAST_SCHEMES) or "组播" in ch_name:
+                pool.append( (ch_name, ch_url) )
 
     # 新增日志，排错用
     print(f"✅ 组播候选池一共抓到：{len(pool)} 条原始源")
@@ -1004,7 +1004,8 @@ def main():
             continue
         seen_name.add(nk)
         backup_add.append(f"{ch_name},{ch_url}")
-
+    print(f"✅ 筛选后待插入备用分组的组播源数量：{len(backup_add)}")
+    
     final = apply_group_rename(final)
 
     # 把筛选好的组播源插入【备用·央视频道】分组头部
