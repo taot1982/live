@@ -11,41 +11,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 备份当前仓库内旧版 ZB.TXT
-        run: |
-          cp ZB.TXT ZB_OLD.bak
-
       - name: Download ZB.TXT
         env:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
         run: |
           curl -fsSL -m 20 "${ZB_TARGET_URL}" -o ZB.TXT
 
-      - name: 提取5GTV区块，判断是否抓到
+      - name: 删除指定分组
         run: |
-          # [\#] 等价匹配 #，不会被yaml/shell当成注释
-          awk '/5GTV/, /[#]genre[#]/ { print }' ZB.TXT > block.tmp
-          if [ -s block.tmp ]; then
-            echo "✅ 成功抓到5GTV分组，开始处理"
-            # 删除指定分组区块
-            sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            sed -i '/新闻频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/新闻频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
 
-            # 删除原文件里的5GTV分组
-            sed -i '/5GTV/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-            # 分组改名
+      - name: 提取5GTV区块、改名港台频道，插入新闻频道前面，抓不到则回退旧文件
+        run: |
+          cp ZB.TXT ZB_NEW.tmp
+          awk '/5GTV/, /[#]genre[#]/ { print }' ZB_NEW.tmp > block.tmp
+          if [ -s block.tmp ]; then
+            echo "✅ 抓到5GTV，正常处理"
+            sed -i '/5GTV/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.tmp
             sed -i 's/5GTV/港台频道/' block.tmp
-            # 插入到新闻频道前面
-            awk '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
+            awk '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB_NEW.tmp > out.tmp
             mv out.tmp ZB.TXT
           else
-            echo "❌ 本次没有抓到5GTV分组，回退旧版本"
-            cp ZB_OLD.bak ZB.TXT
+            echo "❌ 未抓到5GTV，放弃本次新下载，不更新"
+            rm -f ZB_NEW.tmp block.tmp
+            exit 0
           fi
-          rm -f block.tmp out.tmp ZB_OLD.bak
+          rm -f block.tmp ZB_NEW.tmp
 
       - name: Commit & Push file
         run: |
