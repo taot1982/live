@@ -448,7 +448,7 @@ def ch_key(name: str) -> str:
 
 # ========== 新增：提取live_tvbox.txt内【地方组播】分组,构建匹配池 ==========
 def extract_local_multicast_pool(file_path: str) -> dict:
-    """读取live_tvbox.txt,提取【地方组播】频道,返回 {ch_key: [(name,url),...]}"""
+    """读取live_tvbox.txt,提取[地方组播]频道,返回 {ch_key: [(name,url),...]}"""
     lines = read_lines(file_path)
     if lines is None:
         print(f"⚠️ {file_path} 读取失败,无地方组播池")
@@ -460,7 +460,7 @@ def extract_local_multicast_pool(file_path: str) -> dict:
             target_group = g
             break
     if target_group is None:
-        print(f"ℹ️ {file_path} 不存在【{LOCAL_MULTICAST_GROUP_NAME}】分组,跳过前置注入")
+        print(f"ℹ️ {file_path} 不存在[{LOCAL_MULTICAST_GROUP_NAME}]分组,跳过前置注入")
         return {}
     pool = {}
     for row in target_group["rows"]:
