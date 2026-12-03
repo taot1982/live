@@ -4,7 +4,6 @@
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
 【优化版】requests连接池 + 测速缓存跳过 + 测速参数提速
-【新增需求】组播源放备用分组前列，组播源不测速仅去重、保留原序
 """
 import json
 import os
@@ -57,8 +56,8 @@ ZB_EXTRA_GROUP = "央视咪咕"
 ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 
 # ========== 跨组匹配 + 测速排序 ==========
-MATCH_SOURCE_GROUPS = ()
-MULTICAST_SCHEMES = ("udp://", "rtsp://", "igmp://")
+def is_tel_or_unicom(group_name: str) -> bool:
+    return group_name.endswith("电信") or group_name.endswith("联通")
 MATCH_TARGET_GROUPS = ("央视频道", "卫视频道")
 
 # ========== 测速参数【优化提速版】 ==========
@@ -965,152 +964,12 @@ def main():
         with open(UA_M3U_FILE, "w", encoding="utf-8", newline="\n") as f:
             f.write(m3u_text)
         print(f"已生成带 UA 的播放列表：{UA_M3U_FILE}")
-    # 构建组播候选池：全部文件内udp/rtsp/igmp 或者名称含组播的频道
-    pool = []
-    all_source_files = [
-        IPASD_FILE,
-        IPTV_FILE,
-        ZB_FILE,
-        TVBOX_FILE,
-       SHIPTV_FILE
-    ]
 
-    for fname in all_source_files:
-        lines = read_lines(fname)
-        if not lines:
-            continue
-        for line in lines:
-            line = line.strip()
-            if not line or line.startswith("#") or ",#genre#" in line:
-                continue
-            if "," not in line:
-                continue
-            ch_name, ch_url = line.split(",", 1)
-            # 匹配 /rtp/、239.、229. 代理转发组播
-            if "/rtp/" in ch_url or "239." in ch_url or "229." in ch_url:
-                print(f"🎯命中代理组播：{ch_name} -> {ch_url[:100]}")
-                pool.append( (ch_name, ch_url) )
-
-    # 新增日志，排错用
-    print(f"✅ 组播候选池一共抓到：{len(pool)} 条原始源")
-    
-    # 组播源分拣，筛选CCTV/卫视，去重
-    backup_add = []
-    seen_name = set()
-    for ch_name, ch_url in pool:
-        # 过滤：只收CCTV、卫视相关组播
-        if not ("CCTV" in ch_name or "卫视" in ch_name):
-            continue
-        if ch_name in seen_name:
-            continue
-        seen_name.add(ch_name)
-        backup_add.append(f"{ch_name},{ch_url}")
-    print(f"✅ 筛选后待插入备用分组的组播源数量：{len(backup_add)}")
-    
     final = apply_group_rename(final)
 
-    # 把筛选好的组播源插入【备用·央视频道】分组头部
-    new_final = []
-    in_backup = False
-    inserted = False
-    for line in final:
-        new_final.append(line)
-        if line == "备用·央视频道,#genre#":
-            in_backup = True
-            continue
-        if in_backup and line.endswith(",#genre#") and not inserted:
-            new_final += backup_add
-            inserted = True
-            in_backup = False
-    if not inserted:
-        new_final += backup_add
-    final = new_final
-
-    # ===================== 新增：组播源分拣并入备用分组【组播不测速、仅去重，放前列】 =====================
-    TAG_BACKUP_CCTV = "备用·央视频道,#genre#"
-    TAG_BACKUP_WEISHI = "备用·卫视频道,#genre#"
-    # 卫视识别关键词，按需扩充
-    WEISHI_KEYWORDS = {"卫视","东方卫视","浙江卫视","湖南卫视","江苏卫视","北京卫视","广东卫视","安徽卫视","山东卫视","天津卫视","重庆卫视"}
-
-    # 去重函数：按URL，保留原始顺序
-    def dedup_lines(line_list):
-        seen_url = set()
-        res = []
-        for l in line_list:
-            parts = l.split(",", 1)
-            if len(parts) < 2:
-                continue
-            url = parts[1].strip()
-            if url not in seen_url:
-                seen_url.add(url)
-                res.append(l)
-        return res
-
-    # 第一步：遍历全文，收集所有组播分组内的CCTV / 卫视源
-    lines_all = final
-    out_list = []
-    zu_cctv_pool = []    # 组播CCTV，不测速、仅去重、保留原序
-    zu_weishi_pool = []  # 组播卫视，不测速、仅去重、保留原序
-    current_tag = None
-
-    for ln in lines_all:
-        s = ln.strip()
-        if s.endswith(",#genre#"):
-            current_tag = s
-            out_list.append(ln)
-            continue
-        # 判断当前是否处于【xx·组播】分组
-        if "组播" in current_tag:
-            ch_name = ln.split(",")[0].strip()
-            if ch_name.startswith("CCTV"):
-                zu_cctv_pool.append(ln)
-            elif any(k in ch_name for k in WEISHI_KEYWORDS):
-                zu_weishi_pool.append(ln)
-        out_list.append(ln)
-
-    # 组播源去重（不测速，顺序不变）
-    zu_cctv_pool = dedup_lines(zu_cctv_pool)
-    zu_weishi_pool = dedup_lines(zu_weishi_pool)
-    print(f"组播分拣：CCTV {len(zu_cctv_pool)} 条，卫视 {len(zu_weishi_pool)} 条（不测速，放备用分组头部）")
-
-    # 第二步：重构文档，找到备用分组标签，【组播源插在最前面，原有本组源在后】
-    final_new = []
-    cctv_tag_inserted = False
-    weishi_tag_inserted = False
-    for l in out_list:
-        sl = l.strip()
-        final_new.append(l)
-        if sl == TAG_BACKUP_CCTV and not cctv_tag_inserted:
-            # 备用·央视频道：组播CCTV源在前，原有本组源在后
-            final_new.extend(zu_cctv_pool)
-            cctv_tag_inserted = True
-        elif sl == TAG_BACKUP_WEISHI and not weishi_tag_inserted:
-            # 备用·卫视频道：组播卫视源在前，原有本组源在后
-            final_new.extend(zu_weishi_pool)
-            weishi_tag_inserted = True
-
-    final = final_new
-
-    # ==========【开关】是否删除原始独立的xx·组播分组，避免冗余重复 ==========
-    CLEAN_OLD_ZU_GROUP = True
-    if CLEAN_OLD_ZU_GROUP:
-        clean_out = []
-        in_zu_group = False
-        for l in final:
-            s = l.strip()
-            if s.endswith(",#genre#"):
-                in_zu_group = "组播" in s
-                if not in_zu_group:
-                    clean_out.append(l)
-            else:
-                if not in_zu_group:
-                    clean_out.append(l)
-        final = clean_out
-        print("✅ 已清理原始独立的组播分组区块")
-
-    # ========== 备用分组全局URL去重，保证同URL不重复 ==========
+    # 仅在【备用·央视频道 / 备用·卫视频道】组内去重
     out = []
-    seen = dict()
+    seen = set()
     current_group = None
     for line in final:
         l = line.strip()
@@ -1123,16 +982,12 @@ def main():
             seen.clear()
             continue
         if current_group in ("备用·央视频道,#genre#", "备用·卫视频道,#genre#"):
-            parts = line.split(",",1)
-            if len(parts)>=2:
-                url = parts[1].strip()
-                if url not in seen:
-                    seen[url] = True
-                    out.append(line)
+            if l not in seen:
+                seen.add(l)
+                out.append(line)
         else:
             out.append(line)
     final = out
-    # =====================================================================
 
     with open(OUTPUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(final) + "\n")
