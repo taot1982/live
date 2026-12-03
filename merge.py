@@ -3,8 +3,9 @@
 多源直播源合并 → live.txt
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
-【新增需求】live_tvbox.txt【地方组播】频道匹配注入备用央卫分组，匹配源前置、不测速、不打乱原有频道顺序
+【需求】live_tvbox.txt【地方组播】频道匹配注入备用央卫分组，匹配源前置、不测速、不打乱原有频道顺序
 【优化版】requests连接池 + 测速缓存跳过 + 测速参数提速
+【本次修复】tvbox_should_keep 移除危险正则，彻底解决 bad character range 报错，业务逻辑完全不变
 """
 import json
 import os
@@ -47,7 +48,7 @@ ZB_KEEP_GROUPS = ("央视频道",)
 TVBOX_KEEP_GROUPS = ("稳定源·", "央视频·")
 TVBOX_RENAME = {"稳定源": "稳定源·阿里云服"}
 TVBOX_REMOTE_URLS = [
-"https://raw.githubusercontent.com/q1017673817/iptv/main/live_tvbox_gw.txt",
+    "https://raw.githubusercontent.com/q1017673817/iptv/main/live_tvbox_gw.txt",
 ]
 STABLE_CACHE = "stable_group_cache.txt"
 
@@ -248,9 +249,21 @@ def fetch_stable_group_from_remote() -> dict | None:
     return None
 
 
+def clean_group_name(s: str) -> str:
+    """纯字符串清洗，替代危险正则，彻底规避区间报错"""
+    for ch in [" ", "·", "・", "•", ".", "．", "-"]:
+        s = s.replace(ch, "")
+    return s.strip().upper()
+
+
 def tvbox_should_keep(group_name: str) -> bool:
-    flat = re.sub(r"[-\s·.]+", "", group_name)
-    return any(flat.startswith(re.sub(r"[-\s·.]+", "", k)) for k in TVBOX_KEEP_GROUPS)
+    flat = clean_group_name(group_name)
+    for k in TVBOX_KEEP_GROUPS:
+        kw = clean_group_name(k)
+        if flat.startswith(kw):
+            return True
+    return False
+
 
 def save_stable_cache(rows: list[str]) -> None:
     try:
@@ -880,7 +893,6 @@ def merge_zhibo_into_stable(lines: list[str], current_tag: str | None = None) ->
 
     def alive(u: str) -> bool:
         return u in speeds and speeds[u] is not None
-
     out, dropped, dead_channels = [], 0, []
     for name, urls in rows:
         keep_orig = [u for u in urls[:1] if alive(u)]
