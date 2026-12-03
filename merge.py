@@ -57,12 +57,6 @@ ZB_EXTRA_FILE = "zhibo.txt"
 ZB_EXTRA_GROUP = "央视咪咕"
 ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 
-# ========== 跨组匹配 + 测速排序 ==========
-MATCH_SOURCE_GROUPS = ("山东电信", "河南电信", "重庆联通", "河北联通")
-MATCH_TARGET_GROUPS = ("央视频道", "卫视频道")
-# 新增：地方组播分组名称（来自live_tvbox.txt）
-LOCAL_MULTICAST_GROUP_NAME = "地方组播"
-
 # ========== 测速参数【优化提速版】 ==========
 SPEED_TIMEOUT = 4.0
 SPEED_WORKERS = 48
