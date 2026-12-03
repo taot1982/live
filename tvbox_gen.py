@@ -4,11 +4,13 @@
 GitHub Actions 定时任务用：抓取上游 m3u 直播源 → 生成 TVBox / 影视仓 用的 live_tvbox.txt
 
 特性：
+  · 本次抓取抓到「稳定源」分组，则直接使用新版稳定源，丢弃旧的稳定源分组
   · 本次抓取没有「稳定源」分组时，自动沿用原文件里的这一组（位置也还原）
   · 所有含「组播」命名的分组强制保留；本次抓不到组播分组时，自动继承上一次的组播分组
   · 抓取/解析失败不写文件，仓库里保留上一版好数据
   · 组播分组不再后置排序，按上游原始顺序
-  · 【修改】全部继承完成后全局一次性去重，彻底消除重复源
+  · 全部继承完成后全局一次性去重，彻底消除重复源
+  · 新增：自动丢弃【江苏电信组播】整个分组
 """
 
 import argparse
@@ -24,7 +26,8 @@ OUT_NAME = "live_tvbox.txt"        # 若 workflow 里 git add 的是 live_tvbox_
 
 DROP_NAMES = {"加入TG频道@tmxktg"}
 DROP_GROUPS = {"📢 频道关注"}
-DROP_GROUP_KEYWORDS = {"咪咕·体育"}
+# 这里增加 "江苏电信组播"，匹配分组名称包含该文字就全部丢弃
+DROP_GROUP_KEYWORDS = {"咪咕·体育", "江苏电信组播"}
 
 # 上游随机不下发这个组（同一地址连抓 5 次常有 3 次没有），本次缺了就沿用原文件里的
 CARRY_OVER_KEYWORDS = ("稳定源",)
@@ -137,8 +140,18 @@ def read_txt_groups(path):
 
 
 def carry_over_stable(items, prev_groups):
-    """继承稳定源分组"""
+    """
+    【修改后逻辑】
+    1. 如果本次上游已经包含稳定源分组 → 直接返回原items，丢弃旧稳定源
+    2. 本次没有稳定源分组 → 才从旧文件补回稳定源
+    """
     have = {i["group"] for i in items}
+    # 判断当前抓取结果里面是否已经存在稳定源分组
+    has_new_stable = any(kw in g for g in have for kw in CARRY_OVER_KEYWORDS)
+    if has_new_stable:
+        print(f"[稳定源] 本次上游下发了新版稳定源分组，使用新源，抛弃旧稳定源", file=sys.stderr)
+        return items
+
     order = [i["group"] for i in items]
     new_items = items.copy()
     for idx, g in enumerate(prev_groups):
@@ -239,4 +252,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main())  # noqa
