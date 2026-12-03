@@ -4,9 +4,7 @@
 本机文件：ZB.TXT / iptv.txt / iptasd.txt / live_tvbox.txt / shiptv.txt
 远端订阅：贵州电信组播 txt（GitHub raw，抓不到时回退本地缓存 gz_cctv.txt）
 【需求】live_tvbox.txt【地方组播】频道匹配注入备用央卫分组，匹配源前置、不测速、不打乱原有频道顺序
-【优化版】requests连接池 + 测速缓存跳过 + 测速参数提速
-【本次修复1】tvbox_should_keep 移除危险正则，彻底解决 bad character range 报错
-【本次修复2】ch_key正则修复，消除潜在字符区间报错
+【本次修复】ch_key正则 "-" 放到字符组开头，修复 nothing to repeat 报错
 【本次改动】移除山东/河南/重庆/河北电信联通组播匹配+测速逻辑，仅保留地方组播前置注入；zhibo咪咕并入稳定源测速保留
 """
 import json
@@ -421,8 +419,8 @@ def extract_gaoqing_cctv() -> list[str]:
 
 def ch_key(name: str) -> str:
     s = name.strip().upper()
-    # 修复：- 移到字符组开头，消除 bad character range 隐患
-    s = re.sub(r"[-\s·_]+", "", s)
+    # 修复：-放在字符组最前面，避免识别为区间符号，解决 nothing to repeat
+    s = re.sub(r"[-·_\s]+", "", s)
     for sfx in ("高清", "超清", "蓝光"):
         if s.endswith(sfx):
             s = s[: -len(sfx)]
