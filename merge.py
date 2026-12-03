@@ -440,7 +440,7 @@ def collect_match_pool(file_path: str) -> dict:
         if s.endswith(",#genre#"):
             cur = s[: -len(",#genre#")]
             continue
-        if not cur or not any(cur.startswith(g) for g in MATCH_SOURCE_GROUPS):
+        if not cur or not is_tel_or_unicom(cur):
             continue
         if "," not in s:
             continue
