@@ -645,11 +645,11 @@ def main():
         in_ws = False
         for s in src_lines:
             s_strip = s.strip()
-            if s_strip == "备用央视,#genre#":
+            if s_strip == "备用·央视频道,#genre#":
                 in_cctv = True
                 in_ws = False
                 continue
-            elif s_strip == "备用卫视,#genre#":
+            elif s_strip == "备用·卫视频道,#genre#":
                 in_cctv = False
                 in_ws = True
                 continue
