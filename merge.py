@@ -249,8 +249,8 @@ def fetch_stable_group_from_remote() -> dict | None:
 
 
 def tvbox_should_keep(group_name: str) -> bool:
-    flat = re.sub(r"[-\s···.]+", "", group_name)
-    return any(flat.startswith(re.sub(r"[-\s···.]+", "", k)) for k in TVBOX_KEEP_GROUPS)
+    flat = re.sub(r"[-\s·.]+", "", group_name)
+    return any(flat.startswith(re.sub(r"[-\s·.]+", "", k)) for k in TVBOX_KEEP_GROUPS)
 
 def save_stable_cache(rows: list[str]) -> None:
     try:
