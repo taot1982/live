@@ -1001,10 +1001,9 @@ def main():
         # 过滤：只收CCTV、卫视相关组播
         if not ("CCTV" in ch_name or "卫视" in ch_name):
             continue
-        nk = normalize_name(ch_name)
-        if nk in seen_name:
+        if ch_name in seen_name:
             continue
-        seen_name.add(nk)
+        seen_name.add(ch_name)
         backup_add.append(f"{ch_name},{ch_url}")
     print(f"✅ 筛选后待插入备用分组的组播源数量：{len(backup_add)}")
     
