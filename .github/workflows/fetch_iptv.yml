@@ -27,6 +27,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           FILE="iptv.txt"
+          # 脚本跑完后，只要文件存在，就检测变更提交（不存在代表脚本拉取出错）
           if [ -f "$FILE" ]; then
             git add "$FILE"
             CHANGES=$(git status --porcelain "$FILE")
@@ -38,5 +39,6 @@ jobs:
               echo "ℹ️ 文件内容无变化，跳过提交"
             fi
           else
-            echo "ℹ️ 本次未生成 iptv.txt，跳过提交"
+            echo "❌ 脚本执行后依然没有生成 iptv.txt，跳过提交"
+            exit 1
           fi
