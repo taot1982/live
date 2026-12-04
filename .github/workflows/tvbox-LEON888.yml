@@ -2,17 +2,15 @@ name: TVBox-LEON888 Live Source Auto Build
 
 on:
   schedule:
-    # 每 3 小时跑一次（GitHub 免费额度下足够；想更勤可改成 "0 */1 * * *"）
-    # 注意：GitHub 定时任务在高峰期可能延迟几分钟到半小时
+    # 每 3 小时跑一次（UTC时间）
     - cron: '0 */3 * * *'
-  workflow_dispatch: {}          # 网页上可手动 Run workflow
+  workflow_dispatch: {}
   push:
     branches: [ main ]
-    paths:                        # 脚本或工作流本身改动时也跑一次
+    paths:
       - 'tvbox_gen.py'
       - '.github/workflows/tvbox-LEON888.yml'
 
-# 同一时间只允许一个任务在跑，避免两次运行同时提交打架
 concurrency:
   group: tvbox-build
   cancel-in-progress: false
@@ -22,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write              # 需要写权限才能把生成的文件提交回仓库
+      contents: write
 
     steps:
       - name: Checkout
@@ -38,26 +36,29 @@ jobs:
 
       - name: Fetch & convert live source
         env:
-          # 上游地址放 Secret 里（Settings → Secrets and variables → Actions → New repository secret）
-          # 没配 Secret 时回退到脚本内置的默认地址
-          SOURCE_URL: ${{ secrets.SOURCE_URL != '' && secrets.SOURCE_URL || 'https://dotv.tmxk.kdns.fr/live.m3u?key=LEON888' }}
+          SOURCE_URL: ${{ secrets.SOURCE_URL != '' && secrets.SOURCE_URL || 'shturl.cc/B0GW2H8umCaGC7Rmym9UxAfBGpOLZSdwLwj4' }}
         run: python3 tvbox_gen.py --out .
+
+      - name: 无内容变更时增加时间注释，强制产生改动
+        run: |
+          # 先清理上一次添加的 #update-time 注释行
+          sed -i '/^#update-time=/d' live_tvbox.txt
+          # 检测是否有实质变更
+          if git diff --quiet live_tvbox.txt; then
+            echo "#update-time=$(date -u +'%Y-%m-%d %H:%M UTC')" >> live_tvbox.txt
+            echo "源内容无变化，追加时间注释，强制提交更新时间"
+          else
+            echo "源内容有更新，正常提交"
+          fi
 
       - name: Commit & push
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # 只提交三份数据文件；live_stats.txt 含时间戳，每次都会变，不入库（靠提交记录看更新时间）
           git add live_tvbox.txt 
-
-          if git diff --cached --quiet; then
-            echo "内容无变化，跳过提交"
-            exit 0
-          fi
 
           git commit -m "auto: rebuild tvbox live source ($(date -u +'%Y-%m-%d %H:%M UTC'))"
 
-          # 推送失败（远端有新提交）时，rebase 后重试，最多 3 次
           for i in 1 2 3; do
             if git push origin HEAD:main; then
               echo "推送成功"; exit 0
