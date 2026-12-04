@@ -2,7 +2,7 @@ name: Download ZB.TXT
 on:
   workflow_dispatch:  # 手动触发
   schedule:
-    - cron: '0 */2 * * *' # UTC时间 每4小时自动运行
+    - cron: '0 */3 * * *' # UTC每4小时
 
 jobs:
   download_job:
@@ -11,44 +11,77 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download ZB.TXT
+      - name: Download ZB.TXT 临时文件
         env:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
         run: |
-          curl -fsSL -m 20 "${ZB_TARGET_URL}" -o ZB.TXT
+          curl -fsSL -m 20 "${ZB_TARGET_URL}" -o ZB_NEW.TXT
 
-      - name: 删除指定分组
+      - name: 删除指定分组（只在新临时文件处理）
         run: |
-          sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-          sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-          sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-          sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
-          sed -i '/更新时间/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB.TXT
+          sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+          sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+          sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+          sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+          sed -i '/更新时间/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
 
-      - name: 提取5GTV区块、改名港台频道，存在才执行，不存在跳过
+      - name: 提取区块处理 + 港台频道内部去重
         run: |
           GEN="#genre#"
-          # 抓取5GTV整块
-          awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB.TXT > block.tmp
-          # 判断block.tmp是否有内容（抓到5GTV才处理）
-          if [ -s block.tmp ]; then
-            echo "✅ 检测到5GTV分组，开始转换为港台频道"
-            # 删除原文件内的5GTV区块
-            sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB.TXT
-            # 修改分组名称
-            sed -i 's/5GTV/港台频道/' block.tmp
-            # 插入到新闻频道前面
-            awk -v g="$GEN" '/新闻频道/ { system("cat block.tmp"); print; next } 1' ZB.TXT > out.tmp
-            mv out.tmp ZB.TXT
+          # 新源里提取5GTV
+          awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB_NEW.TXT > block_5gtv.tmp
+
+          dedup_hk() {
+            # 参数：输入文件，对港台频道分组内链接去重，保留第一次出现
+            local infile="$1"
+            local outfile="$2"
+            awk -F',' '
+              BEGIN{flag=0}
+              /港台频道/ {flag=1; print; next}
+              flag && $0 ~ /#genre#/ {flag=0; print; next}
+              flag {
+                url=$NF
+                if(!seen[url]++) print
+                next
+              }
+              1
+            ' "${infile}" > "${outfile}"
+          }
+
+          if [ -s block_5gtv.tmp ]; then
+            echo "✅ 新源检测到5GTV分组，直接转为港台频道，全量使用新源"
+            # 删除新文件内5GTV区块
+            sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
+            # 改名
+            sed -i 's/5GTV/港台频道/' block_5gtv.tmp
+            # 插入新闻频道前面
+            awk -v g="$GEN" '/新闻频道/ { system("cat block_5gtv.tmp"); print; next } 1' ZB_NEW.TXT > tmp_all.txt
+            # 港台频道内部去重
+            dedup_hk tmp_all.txt ZB.TXT
           else
-            echo "⚠️ 本次未检测到5GTV分组，跳过处理，文件原有港台频道内容保持不变，不会丢失"
+            echo "⚠️ 新源无5GTV分组：其他分组更新，港台频道沿用仓库旧版"
+            # 从当前仓库ZB.TXT捞出旧的【港台频道】整块
+            awk -v g="$GEN" '/港台频道/, $0 == g { print }' ZB.TXT > block_old_hk.tmp
+            if [ -s block_old_hk.tmp ]; then
+              echo "✅ 读取到历史港台频道分组，准备合并进新源"
+              # 新源里如果意外自带港台频道，先删掉，避免重复
+              sed -i '/港台频道/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
+              # 旧港台频道插入到新源的新闻频道前面
+              awk -v g="$GEN" '/新闻频道/ { system("cat block_old_hk.tmp"); print; next } 1' ZB_NEW.TXT > tmp_all.txt
+              # 港台频道内部去重
+              dedup_hk tmp_all.txt ZB.TXT
+            else
+              echo "❌ 仓库内也找不到历史港台频道分组，直接使用纯新源"
+              cp ZB_NEW.TXT ZB.TXT
+            fi
+            rm -f block_old_hk.tmp
           fi
-          rm -f block.tmp out.tmp
+          rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt
 
       - name: Commit & Push file
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add ZB.TXT
-          git diff --quiet && git diff --staged --quiet || git commit -m "auto update ZB.TXT"
+          git diff --quiet && git diff --staged --quiet || git commit -m "auto update ZB.TXT | 港台频道复用历史版本+去重"
           git push
