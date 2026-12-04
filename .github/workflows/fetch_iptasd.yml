@@ -70,11 +70,10 @@ jobs:
 
                   with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
                       f.write("\n".join(clean_lines))
-                  print(f"✅ 成功更新 {OUTPUT_PATH}，已写入更新标记")
-
+                  print(f"✅ 成功写入 {OUTPUT_PATH}")
               except Exception as e:
                   print(f"⚠️ 拉取 iptasd.txt 失败：{e}")
-                  print("⚠️ 保留原有文件，不覆盖")
+                  print("⚠️ 不生成新文件，保留仓库原有")
 
           if __name__ == "__main__":
               main()
@@ -85,14 +84,18 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -f "iptasd.txt" ]; then
-            git add iptasd.txt
-            if ! git diff --quiet && ! git diff --staged --quiet; then
+          FILE="iptasd.txt"
+          if [ -f "$FILE" ]; then
+            git add "$FILE"
+            # 检测是否有变更（包含从未提交的新文件）
+            CHANGES=$(git status --porcelain "$FILE")
+            if [ -n "$CHANGES" ]; then
               git commit -m "auto update iptasd.txt"
               git push
+              echo "✅ 已提交并推送"
             else
-              echo "iptasd.txt 内容无变化，跳过提交"
+              echo "ℹ️ 文件内容无变化，跳过提交"
             fi
           else
-            echo "iptasd.txt 文件不存在，跳过提交"
+            echo "ℹ️ 本次未生成 iptasd.txt，跳过提交"
           fi
