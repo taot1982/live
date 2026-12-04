@@ -20,8 +20,6 @@ jobs:
         run: pip install requests urllib3
 
       - name: Run fetch iptasd
-        env:
-          IPTASD_URL: ${{ secrets.IPTASD_URL }}
         run: |
           cat > fetch.py <<'EOF'
           import requests
@@ -30,10 +28,12 @@ jobs:
           from datetime import datetime
           import os
 
-          UPSTREAM_URL = os.getenv("IPTASD_URL")
+          # 直接写死地址
+          UPSTREAM_URL = "https://1525041261-lxsdafern4.ap-shanghai.tencentscf.com/?secret=badboytcl&url=1"
           OUTPUT_PATH = "iptasd.txt"
 
           def main():
+              print(f"🔗 准备访问上游地址：{UPSTREAM_URL}")
               headers = {
                   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
               }
@@ -49,8 +49,10 @@ jobs:
 
               try:
                   resp = session.get(UPSTREAM_URL, headers=headers, timeout=15)
+                  print(f"📶 响应状态码: {resp.status_code}")
                   resp.raise_for_status()
                   raw = resp.content
+                  print(f"📦 获取到字节长度：{len(raw)}")
 
                   text = None
                   for enc in ["utf-8", "gb18030", "gbk", "big5"]:
@@ -72,7 +74,7 @@ jobs:
                       f.write("\n".join(clean_lines))
                   print(f"✅ 成功写入 {OUTPUT_PATH}")
               except Exception as e:
-                  print(f"⚠️ 拉取 iptasd.txt 失败：{e}")
+                  print(f"❌ 拉取异常：{type(e).__name__}: {e}")
                   print("⚠️ 不生成新文件，保留仓库原有")
 
           if __name__ == "__main__":
@@ -87,7 +89,6 @@ jobs:
           FILE="iptasd.txt"
           if [ -f "$FILE" ]; then
             git add "$FILE"
-            # 检测是否有变更（包含从未提交的新文件）
             CHANGES=$(git status --porcelain "$FILE")
             if [ -n "$CHANGES" ]; then
               git commit -m "auto update iptasd.txt"
