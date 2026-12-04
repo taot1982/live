@@ -20,7 +20,7 @@ jobs:
         run: pip install requests urllib3
 
       - name: Run fetch iptv script
-        run: python .github/scripts/fetch_iptv.py
+        run: python scripts/fetch_iptv.py
 
       - name: Commit and Push
         run: |
