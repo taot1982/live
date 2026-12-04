@@ -8,6 +8,8 @@ on:
 jobs:
   split:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,6 +30,9 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add live_tvbox-1.txt
-          # 没有变更就跳过提交
-          git diff --cached --quiet || git commit -m "auto: update live_tvbox-1.txt"
+          if git diff --cached --quiet; then
+            echo "live_tvbox-1.txt 无改动，跳过提交推送"
+            exit 0
+          fi
+          git commit -m "auto: update live_tvbox-1.txt"
           git push
