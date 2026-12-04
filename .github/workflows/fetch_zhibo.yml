@@ -1,26 +1,126 @@
-name: Fetch zhibo.txt
+name: Download zhibo.txt
 on:
   workflow_dispatch:
   schedule:
     - cron: '0 */4 * * *'
 
 jobs:
-  fetch:
+  fetch_zhibo:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install requests urllib3
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install requests
         run: pip install requests urllib3
 
-      - name: Run fetch_zhibo.py
-        run: python scripts/fetch_zhibo.py
+      - name: Run fetch zhibo
+        run: |
+          cat > fetch.py <<'EOF'
+          import requests
+          from requests.adapters import HTTPAdapter
+          from urllib3.util.retry import Retry
+          from datetime import datetime
+          import re
+          # 上游源地址
+          UPSTREAM_URL = "http://smzb.bypbwxx.top/zhibo/lvdou/zhibo.txt"
+          OUTPUT_PATH = "zhibo.txt"
 
-      - name: Commit & Push zhibo.txt
+          def clean_text(text: str) -> str:
+              text = text.replace("\ufeff", "")
+              text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', "", text)
+              return text
+
+          def main():
+              print(f"🔗 准备访问上游地址：{UPSTREAM_URL}")
+              headers = {
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+              }
+              session = requests.Session()
+              retry_strategy = Retry(
+                  total=3,
+                  backoff_factor=1,
+                  status_forcelist=[500, 502, 503, 504]
+              )
+              adapter = HTTPAdapter(max_retries=retry_strategy)
+              session.mount("http://", adapter)
+              session.mount("https://", adapter)
+
+              try:
+                  resp = session.get(UPSTREAM_URL, headers=headers, timeout=15)
+                  print(f"📶 响应状态码: {resp.status_code}")
+                  resp.raise_for_status()
+                  raw = resp.content
+                  print(f"📦 获取到字节长度：{len(raw)}")
+
+                  text = None
+                  for enc in ["utf-8", "gb18030", "gbk", "big5"]:
+                      try:
+                          text = raw.decode(enc)
+                          print(f"✅ 解析源使用编码: {enc}")
+                          break
+                      except Exception:
+                          continue
+                  if text is None:
+                      text = raw.decode("utf-8", errors="replace")
+
+                  text = clean_text(text)
+                  lines = text.splitlines()
+                  out_lines = []
+                  group_cnt = 0
+
+                  for line in lines:
+                      line = line.strip()
+                      if not line:
+                          out_lines.append("")
+                          continue
+                      if ",#genre#" in line:
+                          group_cnt += 1
+                          if group_cnt == 1:
+                              out_lines.append("央视咪咕,#genre#")
+                          else:
+                              out_lines.append(line)
+                      else:
+                          out_lines.append(line)
+
+                  # 添加更新时间戳
+                  time_mark = f"# AUTO_UPDATE_TIME: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
+                  out_lines.append(time_mark)
+
+                  result_content = "\n".join(out_lines)
+                  with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
+                      f.write(result_content)
+                  print(f"✅ 处理完毕，输出文件：{OUTPUT_PATH}，识别分组总数：{group_cnt}")
+
+              except Exception as e:
+                  print(f"❌ 拉取异常：{type(e).__name__}: {e}")
+                  print("⚠️ 不生成新文件，保留仓库原有")
+
+          if __name__ == "__main__":
+              main()
+          EOF
+          python fetch.py
+
+      - name: Commit and Push
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add zhibo.txt
-          git diff --quiet && git diff --staged --quiet || git commit -m "auto update zhibo.txt"
-          git push
+          FILE="zhibo.txt"
+          if [ -f "$FILE" ]; then
+            git add "$FILE"
+            CHANGES=$(git status --porcelain "$FILE")
+            if [ -n "$CHANGES" ]; then
+              git commit -m "auto update zhibo.txt"
+              git push
+              echo "✅ 已提交并推送"
+            else
+              echo "ℹ️ 文件内容无变化，跳过提交"
+            fi
+          else
+            echo "ℹ️ 本次未生成 zhibo.txt，跳过提交"
+          fi
