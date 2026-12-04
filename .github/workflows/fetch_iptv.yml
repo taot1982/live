@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install requests
+      - name: Install dependencies
         run: pip install requests urllib3
 
       - name: Run fetch iptv script
@@ -27,18 +27,17 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           FILE="iptv.txt"
-          # 脚本跑完后，只要文件存在，就检测变更提交（不存在代表脚本拉取出错）
           if [ -f "$FILE" ]; then
             git add "$FILE"
             CHANGES=$(git status --porcelain "$FILE")
             if [ -n "$CHANGES" ]; then
               git commit -m "auto update iptv.txt"
               git push
-              echo "✅ 已提交并推送"
+              echo "✅ 已提交并推送 iptv.txt"
             else
-              echo "ℹ️ 文件内容无变化，跳过提交"
+              echo "ℹ️ 文件无改动，跳过提交"
             fi
           else
-            echo "❌ 脚本执行后依然没有生成 iptv.txt，跳过提交"
+            echo "❌ 未生成 iptv.txt，脚本执行异常"
             exit 1
           fi
