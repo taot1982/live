@@ -24,6 +24,7 @@ jobs:
 cat > fetch.py <<'EOF'
 import os
 import re
+import traceback
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -65,8 +66,20 @@ def main():
     adapter = HTTPAdapter(max_retries=retry_strategy)
     session.mount("http://", adapter)
     session.mount("https://", adapter)
+
+    # 读取系统代理环境变量
+    proxies = {}
+    http_proxy = os.getenv("HTTP_PROXY", "")
+    https_proxy = os.getenv("HTTPS_PROXY", "")
+    if http_proxy:
+        proxies["http"] = http_proxy
+    if https_proxy:
+        proxies["https"] = https_proxy
+    if proxies:
+        print(f"ℹ️ 使用代理: {proxies}")
+
     try:
-        resp = session.get(UPSTREAM_URL, headers=headers, timeout=(8,15))
+        resp = session.get(UPSTREAM_URL, headers=headers, timeout=(8,15), proxies=proxies)
         resp.raise_for_status()
         raw = resp.content
         text = None
@@ -111,6 +124,7 @@ def main():
     except Exception as e:
         print(f"⚠️ 拉取iptv源失败：{e}")
         print("⚠️ 保留原有 iptv.txt，不覆盖，继续执行后续任务")
+        traceback.print_exc()
 
 if __name__ == "__main__":
     main()
