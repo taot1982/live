@@ -85,6 +85,14 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add iptasd.txt
-          git diff --quiet && git diff --staged --quiet || git commit -m "auto update iptasd.txt"
-          git push
+          if [ -f "iptasd.txt" ]; then
+            git add iptasd.txt
+            if ! git diff --quiet && ! git diff --staged --quiet; then
+              git commit -m "auto update iptasd.txt"
+              git push
+            else
+              echo "iptasd.txt 内容无变化，跳过提交"
+            fi
+          else
+            echo "iptasd.txt 文件不存在，跳过提交"
+          fi
