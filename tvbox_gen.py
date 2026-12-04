@@ -9,7 +9,7 @@ OUT_NAME = "live_tvbox.txt"
 
 DROP_NAMES = {"加入TG频道@tmxktg"}
 DROP_GROUPS = {"📢 频道关注"}
-DROP_GROUP_KEYWORDS = {"咪咕·体育", "江苏电信·组播"}
+DROP_GROUP_KEYWORDS = {"咪咕·体育", "江苏电信·组播","辽宁联通·组播"}
 CARRY_OVER_KEYWORDS = ("稳定源",)
 MULTICAST_KEYWORD = "组播"
 
