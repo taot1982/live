@@ -71,34 +71,31 @@ jobs:
             }
             1
             ' ZB_NEW.TXT > tmp_all.txt
-            # 港台频道内部去重
             dedup_hk tmp_all.txt ZB.TXT
           else
-            echo "⚠️ 新源无5GTV分组：其他分组更新，港台频道沿用仓库旧版"
-            # 从当前仓库ZB.TXT捞出旧的【港台频道】整块
-            awk -v g="$GEN" '/港台频道/, $0 == g { print }' ZB.TXT > block_old_hk.tmp
-            if [ -s block_old_hk.tmp ]; then
-              echo "✅ 读取到历史港台频道分组，准备合并进新源"
-              # 新源里如果意外自带港台频道，先删掉，避免重复
+            echo "⚠️ 新源无5GTV分组，读取仓库固定备份hk_backup.tmp"
+            # 固定备份文件 hk_backup.tmp，不读取ZB.TXT，防止循环叠加
+            BLOCK_FILE="hk_backup.tmp"
+            if [ -s "${BLOCK_FILE}" ]; then
+              echo "✅ 读取固定港台备份区块，准备合并进新源"
+              # 清除新源自带港台区块
               sed -i '/港台频道/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
               # 加锁：仅首次匹配新闻频道插入
               awk -v g="$GEN" '
               BEGIN{only_once=0}
               /新闻频道/ && only_once==0 {
-                  system("cat block_old_hk.tmp");
+                  system("cat hk_backup.tmp");
                   print;
                   only_once=1;
                   next
               }
               1
               ' ZB_NEW.TXT > tmp_all.txt
-              # 港台频道内部去重
               dedup_hk tmp_all.txt ZB.TXT
             else
-              echo "❌ 仓库内也找不到历史港台频道分组，直接使用纯新源"
+              echo "❌ 备份hk_backup.tmp不存在，直接使用纯新源"
               cp ZB_NEW.TXT ZB.TXT
             fi
-            rm -f block_old_hk.tmp
           fi
           rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt
 
@@ -112,5 +109,5 @@ jobs:
             echo "ZB.TXT 内容无变化，跳过提交"
             exit 0
           fi
-          git commit -m "auto update ZB.TXT | 港台频道复用历史版本+去重"
+          git commit -m "auto update ZB.TXT | 港台频道复用固定备份+去重"
           git push
