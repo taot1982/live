@@ -54,41 +54,41 @@ jobs:
             ' "${infile}" > "${outfile}"
           }
 
+          insert_before_keyword(){
+            local src="$1"
+            local insert_file="$2"
+            local keyword="$3"
+            awk -v k="$keyword" '
+              BEGIN{
+                while( (getline line < insert_file) >0 ){
+                  buf=buf line "\n"
+                }
+                close(insert_file)
+              }
+              $0 ~ k {
+                printf "%s", buf
+                print
+                next
+              }
+              1
+            ' "$src"
+          }
+
           if [ -s block_5gtv.tmp ]; then
             echo "✅ 新源检测到5GTV分组，直接转为港台频道，全量使用新源"
             # 删除新文件内5GTV区块
             sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
             # 改名
             sed -i 's/5GTV/港台频道/' block_5gtv.tmp
-            # 逐行顺序插入，修复system异步导致重复bug
-            > tmp_all.txt
-            while IFS= read -r line
-            do
-              echo "$line" >> tmp_all.txt
-              if echo "$line" | grep -q "新闻频道"; then
-                cat block_5gtv.tmp >> tmp_all.txt
-              fi
-            done < ZB_NEW.TXT
-            # 港台频道内部去重
+            insert_before_keyword ZB_NEW.TXT block_5gtv.tmp "新闻频道" > tmp_all.txt
             dedup_hk tmp_all.txt ZB.TXT
           else
             echo "⚠️ 新源无5GTV分组：其他分组更新，港台频道沿用仓库旧版"
-            # 从当前仓库ZB.TXT捞出旧的【港台频道】整块
             awk -v g="$GEN" '/港台频道/, $0 == g { print }' ZB.TXT > block_old_hk.tmp
             if [ -s block_old_hk.tmp ]; then
               echo "✅ 读取到历史港台频道分组，准备合并进新源"
-              # 新源里如果意外自带港台频道，先删掉，避免重复
               sed -i '/港台频道/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
-              # 逐行顺序插入，修复system异步导致重复bug
-              > tmp_all.txt
-              while IFS= read -r line
-              do
-                echo "$line" >> tmp_all.txt
-                if echo "$line" | grep -q "新闻频道"; then
-                  cat block_old_hk.tmp >> tmp_all.txt
-                fi
-              done < ZB_NEW.TXT
-              # 港台频道内部去重
+              insert_before_keyword ZB_NEW.TXT block_old_hk.tmp "新闻频道" > tmp_all.txt
               dedup_hk tmp_all.txt ZB.TXT
             else
               echo "❌ 仓库内也找不到历史港台频道分组，直接使用纯新源"
