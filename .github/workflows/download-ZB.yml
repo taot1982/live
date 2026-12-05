@@ -60,8 +60,8 @@ jobs:
             sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
             # 改名
             sed -i 's/5GTV/港台频道/' block_5gtv.tmp
-            # 插入新闻频道前面
-            awk -v g="$GEN" '/新闻频道/ { system("cat block_5gtv.tmp"); print; next } 1' ZB_NEW.TXT > tmp_all.txt
+            # 【修改：system替换为管道+close】
+            awk -v g="$GEN" '/新闻频道/ {cmd="cat block_5gtv.tmp"; print | cmd; close(cmd); print; next} 1' ZB_NEW.TXT > tmp_all.txt
             # 港台频道内部去重
             dedup_hk tmp_all.txt ZB.TXT
           else
@@ -72,8 +72,8 @@ jobs:
               echo "✅ 读取到历史港台频道分组，准备合并进新源"
               # 新源里如果意外自带港台频道，先删掉，避免重复
               sed -i '/港台频道/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
-              # 旧港台频道插入到新源的新闻频道前面
-              awk -v g="$GEN" '/新闻频道/ { system("cat block_old_hk.tmp"); print; next } 1' ZB_NEW.TXT > tmp_all.txt
+              # 【修改：system替换为管道+close】
+              awk -v g="$GEN" '/新闻频道/ {cmd="cat block_old_hk.tmp"; print | cmd; close(cmd); print; next} 1' ZB_NEW.TXT > tmp_all.txt
               # 港台频道内部去重
               dedup_hk tmp_all.txt ZB.TXT
             else
