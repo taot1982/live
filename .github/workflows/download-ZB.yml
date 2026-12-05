@@ -34,7 +34,7 @@ jobs:
       - name: 提取区块处理 + 港台频道内部去重
         run: |
           GEN="#genre#"
-          # 新源里提取5GTV
+          # 新源里提取5GTV整块（包含它自己的分组头）
           awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB_NEW.TXT > block_5gtv.tmp
 
           dedup_hk() {
@@ -56,25 +56,26 @@ jobs:
 
           if [ -s block_5gtv.tmp ]; then
             echo "✅ 新源检测到5GTV分组，直接转为港台频道，全量使用新源"
-            # 删除新文件内5GTV区块
+            # 删除新源原始5GTV区块
             sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
-            # 改名
-            sed -i 's/5GTV/港台频道/' block_5gtv.tmp
-            # 【修改：system替换为管道+close】
-            awk -v g="$GEN" '/新闻频道/ {cmd="cat block_5gtv.tmp"; print | cmd; close(cmd); print; next} 1' ZB_NEW.TXT > tmp_all.txt
-            # 港台频道内部去重
+            # 修改区块内分组名称：5GTV → 港台频道
+            sed -i 's/^5GTV,/港台频道,/' block_5gtv.tmp
+            # 复制一份源文件，用来插入
+            cp ZB_NEW.TXT tmp_all.txt
+            # sed r 指令：找到【新闻频道】这一行，在它后面插入港台区块，只会插入一次
+            sed -i '/新闻频道/r block_5gtv.tmp' tmp_all.txt
             dedup_hk tmp_all.txt ZB.TXT
           else
             echo "⚠️ 新源无5GTV分组：其他分组更新，港台频道沿用仓库旧版"
-            # 从当前仓库ZB.TXT捞出旧的【港台频道】整块
+            # 从仓库ZB.TXT读取旧港台完整区块（带港台频道,#genre#）
             awk -v g="$GEN" '/港台频道/, $0 == g { print }' ZB.TXT > block_old_hk.tmp
             if [ -s block_old_hk.tmp ]; then
               echo "✅ 读取到历史港台频道分组，准备合并进新源"
-              # 新源里如果意外自带港台频道，先删掉，避免重复
+              # 清除新源自带的港台区块，防止重复
               sed -i '/港台频道/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
-              # 【修改：system替换为管道+close】
-              awk -v g="$GEN" '/新闻频道/ {cmd="cat block_old_hk.tmp"; print | cmd; close(cmd); print; next} 1' ZB_NEW.TXT > tmp_all.txt
-              # 港台频道内部去重
+              cp ZB_NEW.TXT tmp_all.txt
+              # 在新闻频道行后面插入旧港台完整区块
+              sed -i '/新闻频道/r block_old_hk.tmp' tmp_all.txt
               dedup_hk tmp_all.txt ZB.TXT
             else
               echo "❌ 仓库内也找不到历史港台频道分组，直接使用纯新源"
