@@ -1,9 +1,9 @@
 name: Download zhibo.txt
 on:
-  workflow_dispatch:
   schedule:
     - cron: '5 */2 * * *'
-
+  workflow_dispatch:
+  
 jobs:
   fetch_zhibo:
     runs-on: ubuntu-latest
