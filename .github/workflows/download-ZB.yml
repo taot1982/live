@@ -1,9 +1,9 @@
 name: Download ZB.TXT
 on:
-  workflow_dispatch:  # 手动触发
   schedule:
     - cron: '10 */2 * * *' # UTC每3小时整点，按需自行调整cron
-
+  workflow_dispatch:
+    
 concurrency:
   group: zb-build
   cancel-in-progress: false
