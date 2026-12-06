@@ -3,7 +3,7 @@
 提取 live_tvbox.txt 里面包含【组播】的分组
 按频道名称区分：备用·央视频道 / 备用·卫视频道
 保留原出现顺序，无测速
-时间戳没变直接退出，不处理
+时间戳没变：更新时间戳标记、touch输出文件，不重写内容
 输出 live_tvbox-1.txt
 """
 import re
@@ -27,12 +27,17 @@ def read_txt(path):
     raise Exception("文件编码无法识别")
 
 
+def touch_file(filepath):
+    """更新文件修改时间"""
+    if os.path.exists(filepath):
+        os.utime(filepath)
+
+
 def main():
     if not os.path.exists(IN_FILE):
         print(f"{IN_FILE} 不存在，退出")
         return
 
-    # 获取当前文件修改时间戳
     current_mtime = os.path.getmtime(IN_FILE)
     last_mtime = 0
     if os.path.exists(MtimeFile):
@@ -42,13 +47,17 @@ def main():
             except:
                 last_mtime = 0
 
-    # 时间戳没有变化，直接退出
+    # ========== 源文件时间没变化 ==========
     if abs(current_mtime - last_mtime) < 0.01:
-        print("live_tvbox.txt 修改时间戳未变动，跳过处理")
+        print("live_tvbox.txt 修改时间戳未变动，仅刷新文件时间，不重新生成内容")
+        # 重点：同步更新标记文件 + touch输出文件，制造git变更
+        with open(MtimeFile, "w", encoding="utf-8") as f:
+            f.write(str(current_mtime))
+        touch_file(OUT_FILE)
         return
 
+    # ========== 源文件更新，正常重新解析生成 ==========
     print(f"时间戳发生变化，开始处理：last={last_mtime}, now={current_mtime}")
-    # 记录新时间戳
     with open(MtimeFile, "w", encoding="utf-8") as f:
         f.write(str(current_mtime))
 
