@@ -26,14 +26,18 @@ jobs:
         run: |
           python3 split_LEON888.py
 
+      - name: Touch 更新时间戳（就算内容不变也制造变更）
+        run: |
+          touch live_tvbox-1.txt .last_mtime
+
       - name: Commit & Push
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add live_tvbox-1.txt .last_mtime
           if git diff --cached --quiet; then
-            echo "无改动，跳过提交推送"
+            echo "touch 后依然无变更，跳过推送"
             exit 0
           fi
-          git commit -m "auto: update live_tvbox-1.txt"
+          git commit -m "auto: update live_tvbox-1.txt (touch timestamp)"
           git push
