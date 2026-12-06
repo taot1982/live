@@ -35,5 +35,5 @@ jobs:
             echo "无变更，跳过推送"
             exit 0
           fi
-          git commit -m "auto: update live_tvbox-1.txt (refresh timestamp)"
+          git commit -m "auto: update live_tvbox-1.txt (refresh comment)"
           git push
