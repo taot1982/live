@@ -2,7 +2,7 @@ name: Auto Fetch & Merge IPTV Sources
 on:
   workflow_dispatch:
   schedule:
-    - cron: '15 */5 * * *'
+    - cron: '25 */2 * * *'
   push:
     paths:
       - 'iptv.txt'
