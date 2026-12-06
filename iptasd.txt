@@ -1,4 +1,5 @@
 央视频道,#genre#
+
 CCTV-1 综合,http://149.88.74.169:89/cctv/cntv.php?id=1
 CCTV-2 财经,http://149.88.74.169:89/cctv/cntv.php?id=2
 CCTV-3 综艺,http://149.88.74.169:89/cctv/cntv.php?id=3
@@ -1939,4 +1940,4 @@ CGTN广播,video://https://apicnrapp.cnr.cn/html/play.html?channelId=1120
 新疆柯语广播,video://https://apicnrapp.cnr.cn/html/play.html?channelId=509
 新疆兵团综合,video://https://apicnrapp.cnr.cn/html/play.html?channelId=512
 新疆绿色广播,video://https://apicnrapp.cnr.cn/html/play.html?channelId=1033
-# AUTO_UPDATE_TIME: 2026-12-06 13:32:24
+# AUTO_UPDATE_TIME: 2026-12-06 19:43:50
