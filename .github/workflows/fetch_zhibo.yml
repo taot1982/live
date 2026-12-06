@@ -2,7 +2,7 @@ name: Download zhibo.txt
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 */4 * * *'
+    - cron: '5 */2 * * *'
 
 jobs:
   fetch_zhibo:
