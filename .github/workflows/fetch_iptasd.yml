@@ -1,9 +1,9 @@
 name: Download iptasd.txt
 on:
-  workflow_dispatch:
   schedule:
     - cron: '0 */12 * * *'
-
+  workflow_dispatch:
+  
 jobs:
   fetch_iptasd:
     runs-on: ubuntu-latest
