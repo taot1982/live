@@ -27,6 +27,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Dump workflow run info
+        run: |
+          echo "event: ${{ github.event_name }}"
+          echo "upstream name: ${{ github.event.workflow_run.name }}"
+          echo "upstream conclusion: ${{ github.event.workflow_run.conclusion }}"
+        if: github.event_name == 'workflow_run'
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -55,7 +62,7 @@ jobs:
             echo "run_filter=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Run filter_sh.py（仅iptasd.txt改动时执行）
+      - name: Run filter_sh.py
         if: steps.check_iptasd.outputs.run_filter == 'true'
         run: python3 filter_sh.py
 
@@ -64,9 +71,9 @@ jobs:
           echo "=== Start merge.py ==="
           python3 merge.py
           echo "=== merge done ==="
-          ls -la
+          ls -la live.txt
 
-      - name: Commit & Push result
+      - name: Commit & Push（方案B，允许空提交刷新时间）
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -74,17 +81,13 @@ jobs:
           if [ -d "speed_reports" ]; then
             git add speed_reports/*.json
           fi
-          if git diff --cached --quiet; then
-            echo "No file changes, skip commit"
-            exit 0
-          fi
 
-          echo "Pull remote and rebase..."
+          echo "Pull and rebase..."
           if ! git pull origin main --rebase; then
-            echo "❌ Rebase 冲突，放弃本次更新"
+            echo "❌ Rebase conflict"
             git rebase --abort || true
             exit 0
           fi
 
-          git commit -m "Auto update IPTV merge result"
+          git commit --allow-empty -m "Auto update IPTV merge result $(date -Iseconds)"
           git push origin main
