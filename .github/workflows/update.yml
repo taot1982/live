@@ -6,6 +6,11 @@ on:
       - 'live_tvbox-1.txt'
       - 'zhibo.txt'
       - 'ZB.TXT'
+  workflow_run:
+    workflows:
+      - "split_LEON888-拆分组播源"
+      - "Download ZB.TXT"
+    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -15,6 +20,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 规则：
+    # push / 手动触发：直接跑
+    # workflow_run 触发：只有上游工作流成功才执行
+    if: >
+      github.event_name == 'push'
+      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     permissions:
       contents: write
     steps:
