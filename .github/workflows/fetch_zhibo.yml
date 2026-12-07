@@ -112,6 +112,10 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           FILE="zhibo.txt"
           if [ -f "$FILE" ]; then
+            # 删除旧的refresh注释，追加新时间戳
+            sed -i '/^# refresh: /d' "$FILE"
+            echo "# refresh: $(date +%s)" >> "$FILE"
+
             git add "$FILE"
             CHANGES=$(git status --porcelain "$FILE")
             if [ -n "$CHANGES" ]; then
