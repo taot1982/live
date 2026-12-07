@@ -8,7 +8,7 @@ on:
       - 'ZB.TXT'
   workflow_run:
     workflows:
-      - "split_LEON888-拆分组播源"
+      - "split LEON888-拆分组播源"
       - "Download ZB.TXT"
     types: [completed]
   workflow_dispatch:
@@ -73,7 +73,7 @@ jobs:
           echo "=== merge done ==="
           ls -la live.txt
 
-      - name: Commit & Push（方案B，允许空提交刷新时间）
+      - name: Commit & Push（允许空提交刷新时间）
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
