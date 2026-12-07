@@ -26,12 +26,11 @@ jobs:
         run: |
           python3 split_LEON888.py
 
-      - name: Commit & Push（强制带时间戳，确保文件变动，触发push）
+      - name: Commit & Push
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          # 追加刷新时间戳，避免无变更跳过提交
           echo "_refresh_ts,$(date +%s)" >> live_tvbox-1.txt
           git add live_tvbox-1.txt .last_mtime
-          git commit -m "auto: update live_tvbox-1.txt (refresh comment)"
+          git commit -m "auto: update live_tvbox-1.txt"
           git push
