@@ -20,11 +20,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # 简化判断：手动 / push 直接跑；workflow_run 只要上游跑完（你自己再加判断成功）
     if: >
       github.event_name == 'push'
       || github.event_name == 'workflow_dispatch'
-      || github.event_name == 'workflow_run'
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     permissions:
       contents: write
     steps:
@@ -77,8 +76,15 @@ jobs:
           fi
           if git diff --cached --quiet; then
             echo "No file changes, skip commit"
-          else
-            git commit -m "Auto update IPTV merge result"
-            git pull origin main --rebase
-            git push origin main
+            exit 0
           fi
+
+          echo "Pull remote and rebase..."
+          if ! git pull origin main --rebase; then
+            echo "❌ Rebase 冲突，放弃本次更新"
+            git rebase --abort || true
+            exit 0
+          fi
+
+          git commit -m "Auto update IPTV merge result"
+          git push origin main
