@@ -74,10 +74,6 @@ jobs:
           if [ -d "speed_reports" ]; then
             git add speed_reports/*.json
           fi
-          if git diff --cached --quiet; then
-            echo "No file changes, skip commit"
-            exit 0
-          fi
 
           echo "Pull remote and rebase..."
           if ! git pull origin main --rebase; then
@@ -86,5 +82,5 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Auto update IPTV merge result"
+          git commit --allow-empty -m "Auto update IPTV merge result $(date -Iseconds)"
           git push origin main
