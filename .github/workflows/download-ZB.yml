@@ -1,15 +1,19 @@
 name: Download ZB.TXT
 on:
-  schedule:
-    - cron: '15 */2 * * *' # UTC每2小时执行，可自行调整cron
+  workflow_run:
+    workflows: ["Download zhibo.txt"]
+    types: [completed]
   workflow_dispatch:
-    
+
 concurrency:
   group: zb-build
   cancel-in-progress: false
 jobs:
   download_job:
     runs-on: ubuntu-latest
+    if: >
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     permissions:
       contents: write
     steps:
