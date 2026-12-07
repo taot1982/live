@@ -111,7 +111,8 @@ jobs:
               git push
               echo "✅ 已提交并推送"
               # 主动触发合并工作流，注意工作流名字必须和你yml里的名字完全一致
-              gh workflow run "Auto Fetch & Merge IPTV Sources" --ref main
+              gh workflow run update.yml --ref main
+
             else
               echo "ℹ️ 文件内容无变化，跳过提交"
             fi
