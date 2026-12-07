@@ -1,15 +1,12 @@
 name: Auto Fetch & Merge IPTV Sources
 on:
-  schedule:
-    - cron: '30 */2 * * *'
-  workflow_dispatch:
   push:
     paths:
-      - 'iptv.txt'
-      - 'iptasd.txt'
+      - 'live_tvbox-1.txt'
       - 'zhibo.txt'
-      - 'ZB.TXT'
-
+      - 'ZB.TXT' 
+  workflow_dispatch:
+   
 jobs:
   build:
     runs-on: ubuntu-latest
