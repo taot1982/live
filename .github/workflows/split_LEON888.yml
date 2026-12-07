@@ -37,9 +37,3 @@ jobs:
           fi
           git commit -m "auto: update live_tvbox-1.txt (refresh comment)"
           git push
-          echo "✅ 已提交推送，调用API触发合并工作流"
-          curl -X POST \
-            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-            -H "Accept: application/vnd.github.v3+json" \
-            https://api.github.com/repos/taot1982/live/actions/workflows/update.yml/dispatches \
-            -d '{"ref":"main"}'
