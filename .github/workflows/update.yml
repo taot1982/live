@@ -1,6 +1,7 @@
 name: Auto Fetch & Merge IPTV Sources
 on:
   push:
+    branches: [ main ]
     paths:
       - 'live_tvbox-1.txt'
       - 'zhibo.txt'
