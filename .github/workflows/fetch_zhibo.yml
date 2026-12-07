@@ -7,18 +7,18 @@ on:
 jobs:
   fetch_zhibo:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install requests
-        run: pip install requests urllib3
-
+        run: pip install requests urllib3 gh
       - name: Run fetch zhibo
         run: |
           cat > fetch.py <<'EOF'
@@ -30,12 +30,10 @@ jobs:
           # 上游源地址
           UPSTREAM_URL = "http://smzb.bypbwxx.top/zhibo/lvdou/zhibo.txt"
           OUTPUT_PATH = "zhibo.txt"
-
           def clean_text(text: str) -> str:
               text = text.replace("\ufeff", "")
               text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', "", text)
               return text
-
           def main():
               print(f"🔗 准备访问上游地址：{UPSTREAM_URL}")
               headers = {
@@ -50,14 +48,12 @@ jobs:
               adapter = HTTPAdapter(max_retries=retry_strategy)
               session.mount("http://", adapter)
               session.mount("https://", adapter)
-
               try:
                   resp = session.get(UPSTREAM_URL, headers=headers, timeout=15)
                   print(f"📶 响应状态码: {resp.status_code}")
                   resp.raise_for_status()
                   raw = resp.content
                   print(f"📦 获取到字节长度：{len(raw)}")
-
                   text = None
                   for enc in ["utf-8", "gb18030", "gbk", "big5"]:
                       try:
@@ -68,12 +64,10 @@ jobs:
                           continue
                   if text is None:
                       text = raw.decode("utf-8", errors="replace")
-
                   text = clean_text(text)
                   lines = text.splitlines()
                   out_lines = []
                   group_cnt = 0
-
                   for line in lines:
                       line = line.strip()
                       if not line:
@@ -87,25 +81,20 @@ jobs:
                               out_lines.append(line)
                       else:
                           out_lines.append(line)
-
                   # 添加更新时间戳
                   time_mark = f"# AUTO_UPDATE_TIME: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
                   out_lines.append(time_mark)
-
                   result_content = "\n".join(out_lines)
                   with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
                       f.write(result_content)
                   print(f"✅ 处理完毕，输出文件：{OUTPUT_PATH}，识别分组总数：{group_cnt}")
-
               except Exception as e:
                   print(f"❌ 拉取异常：{type(e).__name__}: {e}")
                   print("⚠️ 不生成新文件，保留仓库原有")
-
           if __name__ == "__main__":
               main()
           EOF 
           python fetch.py
-
       - name: Commit and Push
         run: |
           git config --global user.name "github-actions[bot]"
@@ -115,13 +104,14 @@ jobs:
             # 删除旧的refresh注释，追加新时间戳
             sed -i '/^_refresh,/d' "$FILE"
             echo "_refresh,$(date +%s)" >> "$FILE"
-
             git add "$FILE"
             CHANGES=$(git status --porcelain "$FILE")
             if [ -n "$CHANGES" ]; then
               git commit -m "auto update zhibo.txt"
               git push
               echo "✅ 已提交并推送"
+              # 主动触发合并工作流，注意工作流名字必须和你yml里的名字完全一致
+              gh workflow run "Auto Fetch & Merge IPTV Sources" --ref main
             else
               echo "ℹ️ 文件内容无变化，跳过提交"
             fi
