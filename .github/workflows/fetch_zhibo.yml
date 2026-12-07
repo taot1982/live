@@ -113,8 +113,8 @@ jobs:
           FILE="zhibo.txt"
           if [ -f "$FILE" ]; then
             # 删除旧的refresh注释，追加新时间戳
-            sed -i '/^# refresh: /d' "$FILE"
-            echo "# refresh: $(date +%s)" >> "$FILE"
+            sed -i '/^_refresh,/d' "$FILE"
+            echo "_refresh,$(date +%s)" >> "$FILE"
 
             git add "$FILE"
             CHANGES=$(git status --porcelain "$FILE")
