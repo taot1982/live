@@ -105,8 +105,8 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
           # 删除旧的 refresh 注释，再写入新时间戳
-          sed -i '/^# refresh: /d' ZB.TXT
-          echo "# refresh: $(date +%s)" >> ZB.TXT
+          sed -i '/^_refresh,/d' ZB.TXT
+          echo "_refresh,$(date +%s)" >> ZB.TXT
 
           git add ZB.TXT
           if git diff --cached --quiet; then
