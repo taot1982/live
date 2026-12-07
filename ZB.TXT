@@ -3570,4 +3570,4 @@ CCTV俄语,http://bobohome.ignorelist.com:20247/migu?id=609006446
 重庆卫视,http://bobohome.ignorelist.com:20247/migu?id=738910914
 黑龙江卫视,http://bobohome.ignorelist.com:20247/migu?id=738906901
 
-_refresh,1796640077
+_refresh,1796640701
