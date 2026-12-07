@@ -76,7 +76,7 @@ jobs:
         if: env.PUSH_OK == 'true'
         uses: benc-uk/workflow-dispatch@v1
         with:
-          workflow: split_LEON888-拆分组播源
+          workflow: split_LEON888
           ref: main
 
       - name: Job summary
