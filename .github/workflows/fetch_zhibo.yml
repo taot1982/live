@@ -1,4 +1,4 @@
-name: Download zhibo.txt
+name: 1.Download zhibo.txt
 on:
   schedule:
     - cron: '5 */2 * * *'
