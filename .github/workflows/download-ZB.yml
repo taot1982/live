@@ -1,7 +1,7 @@
 name: Download ZB.TXT
 on:
   workflow_run:
-    workflows: ["Download zhibo.txt"]
+    workflows: ["1.Download zhibo.txt"]
     types: [completed]
   workflow_dispatch:
 
