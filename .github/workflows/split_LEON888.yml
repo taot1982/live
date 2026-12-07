@@ -1,4 +1,4 @@
-name: split_LEON888-拆分组播源
+name: split_LEON888
 on:
   push:
     paths:
