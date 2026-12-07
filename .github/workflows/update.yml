@@ -3,14 +3,13 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'live_tvbox-1.txt'
       - 'zhibo.txt'
       - 'ZB.TXT'
   workflow_run:
     workflows:
       - "split_LEON888"
-      - "Download ZB.TXT"
-    types: [completed]
+    types:
+      - completed
   workflow_dispatch:
 
 concurrency:
@@ -20,9 +19,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # 规则：
-    # push / 手动触发：直接跑
-    # workflow_run 触发：只有上游工作流成功才执行
     if: >
       github.event_name == 'push'
       || github.event_name == 'workflow_dispatch'
@@ -46,10 +42,10 @@ jobs:
           pip install requests
 
       - name: Check if iptasd.txt changed
-        id: check_iptasd
+        id: check-iptasd
         run: |
           if [[ "${{ github.event_name }}" == "push" ]]; then
-            if git diff --name-only HEAD^ HEAD | grep -q 'iptasd.txt'; then
+            if git diff --name-only HEAD^ HEAD | grep -q "iptasd.txt"; then
               echo "run_filter=true" >> $GITHUB_OUTPUT
             else
               echo "run_filter=false" >> $GITHUB_OUTPUT
@@ -58,28 +54,21 @@ jobs:
             echo "run_filter=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Run filter_sh.py（仅iptasd.txt改动时执行）
-        if: steps.check_iptasd.outputs.run_filter == 'true'
+      - name: Run filter script
+        if: steps.check-iptasd.outputs.run_filter == 'true'
         run: python3 filter_sh.py
 
       - name: Run merge.py
-        run: |
-          echo "=== Start merge.py ==="
-          python3 merge.py
-          echo "=== merge done ==="
-          ls -la
+        run: python3 merge.py
 
       - name: Commit & Push result
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add iptv.txt live.txt iptasd.txt
-          if [ -d "speed_reports" ]; then
-            git add speed_reports/*.json
-          fi
+          git add iptv.txt live.txt
           if git diff --cached --quiet; then
-            echo "No file changes, skip commit"
+            echo "No changes to commit"
           else
-            git commit -m "Auto update IPTV merge result"
+            git commit -m "Auto update live.txt"
             git push origin main
           fi
