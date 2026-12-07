@@ -112,7 +112,7 @@ jobs:
             if [ -n "$CHANGES" ]; then
               git commit -m "auto update zhibo.txt"
               git push
-              echo "✅ 已提交并推送，依靠 workflow_run 触发合并"
+              echo "✅ zhibo.txt 有变更推送"
             else
               echo "ℹ️ 文件内容无变化，跳过提交"
             fi
