@@ -103,11 +103,16 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          # 删除旧的 refresh 注释，再写入新时间戳
+          sed -i '/^# refresh: /d' ZB.TXT
+          echo "# refresh: $(date +%s)" >> ZB.TXT
+
           git add ZB.TXT
-          # 内容不变就跳过提交，不变更仓库
           if git diff --cached --quiet; then
-            echo "ZB.TXT 内容无变化，跳过提交"
+            echo "ZB.TXT 无变更，跳过提交"
             exit 0
           fi
           git commit -m "auto update ZB.TXT | 港台频道复用固定备份+去重"
           git push
+
