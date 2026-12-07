@@ -2,7 +2,7 @@ name: TVBox-LEON888 Live Source Auto Build
 
 on:
   schedule:
-    - cron: '35 */3 * * *'
+    - cron: '15 */2 * * *'
   workflow_dispatch: {}
   push:
     branches: [ main ]
