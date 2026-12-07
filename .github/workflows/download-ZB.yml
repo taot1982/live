@@ -1,7 +1,7 @@
 name: Download ZB.TXT
 on:
   schedule:
-    - cron: '10 */2 * * *' # UTC每2小时执行，可自行调整cron
+    - cron: '15 */2 * * *' # UTC每2小时执行，可自行调整cron
   workflow_dispatch:
     
 concurrency:
