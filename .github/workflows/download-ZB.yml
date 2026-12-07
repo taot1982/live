@@ -1,28 +1,26 @@
 name: Download ZB.TXT
 on:
   schedule:
-    - cron: '10 */2 * * *' # UTC每3小时整点，按需自行调整cron
+    - cron: '10 */2 * * *' # UTC每2小时执行，可自行调整cron
   workflow_dispatch:
     
 concurrency:
   group: zb-build
   cancel-in-progress: false
-
 jobs:
   download_job:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # 【关键修复】没有这个，git push无权限、静默失败
+      contents: write
+      actions: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Download ZB.TXT 临时文件
         env:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
         run: |
           curl -fsSL -m 20 "${ZB_TARGET_URL}" -o ZB_NEW.TXT
-
       - name: 删除指定分组（只在新临时文件处理）
         run: |
           sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
@@ -30,13 +28,11 @@ jobs:
           sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
           sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
           sed -i '/更新时间/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-
       - name: 提取区块处理 + 港台频道内部去重
         run: |
           GEN="#genre#"
           # 新源里提取5GTV
           awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB_NEW.TXT > block_5gtv.tmp
-
           dedup_hk() {
             # 参数：输入文件，对港台频道分组内链接去重，保留第一次出现
             local infile="$1"
@@ -53,7 +49,6 @@ jobs:
               1
             ' "${infile}" > "${outfile}"
           }
-
           if [ -s block_5gtv.tmp ]; then
             echo "✅ 新源检测到5GTV分组，直接转为港台频道，全量使用新源"
             # 删除新文件内5GTV区块
@@ -98,16 +93,13 @@ jobs:
             fi
           fi
           rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt
-
       - name: Commit & Push file
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-
           # 删除旧的 refresh 注释，再写入新时间戳
           sed -i '/^_refresh,/d' ZB.TXT
           echo "_refresh,$(date +%s)" >> ZB.TXT
-
           git add ZB.TXT
           if git diff --cached --quiet; then
             echo "ZB.TXT 无变更，跳过提交"
@@ -115,4 +107,9 @@ jobs:
           fi
           git commit -m "auto update ZB.TXT | 港台频道复用固定备份+去重"
           git push
-
+          echo "✅ 已提交推送，调用API触发合并工作流"
+          curl -X POST \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github.v3+json" \
+            https://api.github.com/repos/taot1982/live/actions/workflows/update.yml/dispatches \
+            -d '{"ref":"main"}'
