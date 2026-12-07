@@ -8,7 +8,7 @@ on:
       - 'ZB.TXT'
   workflow_run:
     workflows:
-      - "split LEON888-拆分组播源"
+      - "split_LEON888-拆分组播源"
       - "Download ZB.TXT"
     types: [completed]
   workflow_dispatch:
@@ -27,13 +27,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Dump workflow run info
-        run: |
-          echo "event: ${{ github.event_name }}"
-          echo "upstream name: ${{ github.event.workflow_run.name }}"
-          echo "upstream conclusion: ${{ github.event.workflow_run.conclusion }}"
-        if: github.event_name == 'workflow_run'
-
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -62,7 +55,7 @@ jobs:
             echo "run_filter=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Run filter_sh.py
+      - name: Run filter_sh.py（仅iptasd.txt改动时执行）
         if: steps.check_iptasd.outputs.run_filter == 'true'
         run: python3 filter_sh.py
 
@@ -71,9 +64,9 @@ jobs:
           echo "=== Start merge.py ==="
           python3 merge.py
           echo "=== merge done ==="
-          ls -la live.txt
+          ls -la
 
-      - name: Commit & Push（允许空提交刷新时间）
+      - name: Commit & Push result
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -81,13 +74,17 @@ jobs:
           if [ -d "speed_reports" ]; then
             git add speed_reports/*.json
           fi
+          if git diff --cached --quiet; then
+            echo "No file changes, skip commit"
+            exit 0
+          fi
 
-          echo "Pull and rebase..."
+          echo "Pull remote and rebase..."
           if ! git pull origin main --rebase; then
-            echo "❌ Rebase conflict"
+            echo "❌ Rebase 冲突，放弃本次更新"
             git rebase --abort || true
             exit 0
           fi
 
-          git commit --allow-empty -m "Auto update IPTV merge result $(date -Iseconds)"
+          git commit -m "Auto update IPTV merge result"
           git push origin main
