@@ -103,7 +103,7 @@ jobs:
 
           if __name__ == "__main__":
               main()
-          EOF
+          EOF 
           python fetch.py
 
       - name: Commit and Push
