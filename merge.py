@@ -703,3 +703,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    print(f"已写入 live.txt，文件大小：{os.path.getsize('live.txt')}")
