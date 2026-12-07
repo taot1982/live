@@ -9,6 +9,7 @@ on:
   workflow_run:
     workflows:
       - "Download ZB.TXT"
+      - "split_LEON888"
     types: [completed]
   workflow_dispatch:
 
