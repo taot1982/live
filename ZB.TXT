@@ -1369,7 +1369,6 @@ CGTN,http://112.64.108.59:7788/609017205
 湖南卫视,http://221.7.175.154:8445/tsfile/live/0128_1.m3u8?key=txiptv&playlive=1&authid=0
 浙江卫视,http://ott.mobaibox.com/PLTV/3/224/3221227491/index.m3u8
 浙江卫视,http://zwebl02.cztv.com/live/channel01720Pnew.m3u8?auth_key=1796619930-3c1fa11f502f55e07b90a52e9611c265-0-4382e5bafcc6108d895d537af4ab5078
-浙江卫视,http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8
 浙江卫视,http://112.27.5.218:9901/tsfile/live/0124_1.m3u8?key=txiptv&playlive=1&authid=0
 东方卫视,http://ott.mobaibox.com/PLTV/3/224/3221227511/index.m3u8
 东方卫视,http://112.123.243.37:50085/tsfile/live/0124_1.m3u8?key=txiptv&playlive=0&authid=0
@@ -1682,6 +1681,7 @@ CGTN,http://112.64.108.59:7788/609017205
 湖南卫视,https://hlsbkmgsplive.miguvideo.com/wd-hunanhd-2500/01.m3u8?&HlsSubType=&encrypt=
 湖南卫视,https://hlsbkmgsplive.miguvideo.com/wd-hunanhd-1200/01.m3u8?&HlsSubType=&encrypt=
 浙江卫视,http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
+浙江卫视,http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8
 江苏卫视,http://hlszymgsplive.miguvideo.com:8080/wd_r2/cctv/jiangsuhd/1200/01.m3u8?msisdn=8b7cd0139b082bca06dc60d92c657bbf&mdspid=&spid=699067&netType=0&sid=5500199408&pid=2028597139&timestamp=20261208165901&Channel_ID=0116_2600034600-99000-201600010079216&ProgramID=623899368&ParentNodeID=-99&assertID=5500199408&client_ip=219.152.93.106&SecurityKey=20261208165901&promotionId=&mvid=5100156802&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&mtv_session=d8e80e45e9f76b5d4fd425cb3ee78a03&sv=10004&ct=android&HlsSubType=1&HlsProfileId=1&nphaid=0&encrypt=3f1c19b396775b21b1b15681c9108038
 江苏卫视,http://hlszymgsplive.miguvideo.com:8080/wd_r2/cctv/jiangsuhd/1200/01.m3u8?msisdn=a639ac2bf424b543bb54bc439fd4a1eb&mdspid=&spid=699067&netType=0&sid=5500199408&pid=2028597139&timestamp=20261208165827&Channel_ID=0116_2600034600-99000-201600010029968&ProgramID=623899368&ParentNodeID=-99&assertID=5500199408&client_ip=113.249.158.78&SecurityKey=20261208165827&promotionId=&mvid=5100156802&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&mtv_session=54e782035fc8d878ddbec2b1a9c1a483&sv=10004&ct=android&HlsSubType=1&HlsProfileId=1&nphaid=0&encrypt=45589e5341237a3deb38a90d41dc7c71
 江苏卫视,http://hlszymgsplive.miguvideo.com:8080/wd_r2/cctv/jiangsuhd/1200/01.m3u8?msisdn=ef7e59b4986789c9af57ccf36eed2ee2&mdspid=&spid=699067&netType=0&sid=5500199408&pid=2028597139&timestamp=20261208165803&Channel_ID=0116_2600034600-99000-201600010078686&ProgramID=623899368&ParentNodeID=-99&assertID=5500199408&client_ip=36.133.192.232&SecurityKey=20261208165803&promotionId=&mvid=5100156802&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&mtv_session=2e49ddd864f906c486fd5f28ad1977e1&sv=10004&ct=android&HlsSubType=1&HlsProfileId=1&nphaid=0&encrypt=a397c0886442ca9b858fe0e9b354e6ec
@@ -4004,4 +4004,4 @@ Vasantham,http://xsmt.ccwu.cc/xsmt/smt.php?id=287
 Vasantham backup,http://xsmt.ccwu.cc/xsmt/smt.php?id=2792
 CNA,http://xsmt.ccwu.cc/xsmt/smt.php?id=2793
 CNA backup,http://xsmt.ccwu.cc/xsmt/smt.php?id=2664
-_refresh,1796738616
+_refresh,1796745825
