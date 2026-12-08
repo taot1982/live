@@ -83,9 +83,10 @@ jobs:
           TOKEN: ${{ secrets.GH_TOKEN }}
           OWNER: 你的github用户名
           REPO: 你的仓库名
-          WF2_NAME: Auto Fetch & Merge IPTV Sources
+          WF2_NAME: fetch_zhibo.yml
+
         run: |
-          sleep 300
+          sleep 180
           curl -X POST \
             -H "Authorization: token $TOKEN" \
             -H "Accept: application/vnd.github.v3+json" \
