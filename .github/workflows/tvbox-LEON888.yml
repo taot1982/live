@@ -5,7 +5,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'tvbox_gen.py'
+      - 'scripts/tvbox_gen.py'
       - '.github/workflows/tvbox-LEON888.yml'
 
 concurrency:
@@ -35,7 +35,7 @@ jobs:
       - name: Fetch & convert live source
         env:
           SOURCE_URL: ${{ secrets.SOURCE_URL != '' && secrets.SOURCE_URL || 'https://dotv.tmxk.kdns.fr/live.m3u?key=LEON888' }}
-        run: python3 tvbox_gen.py --out .
+        run: python3 scripts/tvbox_gen.py --out .
 
       - name: 内容无变化则追加时间注释，强制产生变更
         run: |
