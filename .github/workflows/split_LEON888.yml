@@ -24,7 +24,7 @@ jobs:
 
       - name: Run split script
         run: |
-          python3 split_LEON888.py
+          python3 scripts/split_LEON888.py
 
       - name: Commit & Push
         run: |
