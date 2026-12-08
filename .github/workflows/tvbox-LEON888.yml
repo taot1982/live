@@ -77,22 +77,6 @@ jobs:
           workflow: split_LEON888
           ref: main
 
-      - name: 等待 5 分钟，再触发下游合并 WF2
-        if: env.PUSH_OK == 'true'
-        env:
-          TOKEN: ${{ secrets.GH_TOKEN }}
-          OWNER: 你的github用户名
-          REPO: 你的仓库名
-          WF2_NAME: fetch_zhibo.yml
-
-        run: |
-          sleep 180
-          curl -X POST \
-            -H "Authorization: token $TOKEN" \
-            -H "Accept: application/vnd.github.v3+json" \
-            "https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WF2_NAME}/dispatches" \
-            -d '{"ref":"main"}'
-
       - name: Job summary
         if: always()
         run: |
