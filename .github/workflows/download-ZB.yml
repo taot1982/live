@@ -19,25 +19,46 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Download ZB.TXT 临时文件
+
+      - name: Download ZB.TXT 临时文件（容错）
         env:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
         run: |
-          curl -fsSL -m 20 "${ZB_TARGET_URL}" -o ZB_NEW.TXT
-      - name: 删除指定分组（只在新临时文件处理）
-        run: |
-          sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-          sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-          sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-          sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-          sed -i '/更新时间/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-      - name: 提取区块处理 + 港台频道内部去重
+          curl -sSL -m 60 "${ZB_TARGET_URL}" -o ZB_NEW.TXT || true
+          if [ ! -s ZB_NEW.TXT ]; then
+            echo "⚠️ 下载失败/空文件，标记本次源无效"
+            rm -f ZB_NEW.TXT
+          fi
+
+      - name: 处理源 + 缓存 5GTV
         run: |
           GEN="#genre#"
-          # 新源里提取5GTV
-          awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB_NEW.TXT > block_5gtv.tmp
+          CACHE_5GTV="cache_5gtv.tmp"
+          USED_5GTV=""
+
+          if [ -s ZB_NEW.TXT ]; then
+            sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+            sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+            sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+            sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+            sed -i '/更新时间/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+
+            awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB_NEW.TXT > block_5gtv.tmp
+            if [ -s block_5gtv.tmp ]; then
+              echo "✅ 本次抓到 5GTV，更新缓存"
+              cp block_5gtv.tmp "${CACHE_5GTV}"
+              USED_5GTV="${CACHE_5GTV}"
+              sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
+            else
+              echo "ℹ️ 本次没有 5GTV，读取缓存"
+              [ -s "${CACHE_5GTV}" ] && USED_5GTV="${CACHE_5GTV}"
+            fi
+          else
+            echo "⚠️ 本次源下载失败，使用缓存"
+            [ -s "${CACHE_5GTV}" ] && USED_5GTV="${CACHE_5GTV}"
+          fi
+
           dedup_hk() {
-            # 参数：输入文件，对港台频道分组内链接去重，保留第一次出现
             local infile="$1"
             local outfile="$2"
             awk -F',' '
@@ -52,61 +73,45 @@ jobs:
               1
             ' "${infile}" > "${outfile}"
           }
-          if [ -s block_5gtv.tmp ]; then
-            echo "✅ 新源检测到5GTV分组，直接转为港台频道，全量使用新源"
-            # 删除新文件内5GTV区块
-            sed -i '/5GTV/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
-            # 改名
-            sed -i 's/5GTV/港台频道/' block_5gtv.tmp
-            # 加锁：仅首次匹配新闻频道插入
+
+          if [ -s ZB_NEW.TXT ]; then
+            BASE="ZB_NEW.TXT"
+          else
+            BASE="ZB.TXT"
+          fi
+
+          if [ -n "${USED_5GTV}" ] && [ -s "${USED_5GTV}" ]; then
+            echo "✅ 使用缓存 5GTV 作为港台频道"
+            sed -i 's/5GTV/港台频道/' "${USED_5GTV}"
+            sed -i '/港台频道/,/$GEN/{ /$GEN/!d }' "${BASE}"
             awk -v g="$GEN" '
             BEGIN{only_once=0}
             /新闻频道/ && only_once==0 {
-                system("cat block_5gtv.tmp");
+                system("cat '"${USED_5GTV}"'");
                 print;
                 only_once=1;
                 next
             }
             1
-            ' ZB_NEW.TXT > tmp_all.txt
+            ' "${BASE}" > tmp_all.txt
             dedup_hk tmp_all.txt ZB.TXT
           else
-            echo "⚠️ 新源无5GTV分组，读取仓库固定备份hk_backup.tmp"
-            # 固定备份文件 hk_backup.tmp，不读取ZB.TXT，防止循环叠加
-            BLOCK_FILE="hk_backup.tmp"
-            if [ -s "${BLOCK_FILE}" ]; then
-              echo "✅ 读取固定港台备份区块，准备合并进新源"
-              # 清除新源自带港台区块
-              sed -i '/港台频道/,/$GEN/{ /$GEN/!d }' ZB_NEW.TXT
-              # 加锁：仅首次匹配新闻频道插入
-              awk -v g="$GEN" '
-              BEGIN{only_once=0}
-              /新闻频道/ && only_once==0 {
-                  system("cat hk_backup.tmp");
-                  print;
-                  only_once=1;
-                  next
-              }
-              1
-              ' ZB_NEW.TXT > tmp_all.txt
-              dedup_hk tmp_all.txt ZB.TXT
-            else
-              echo "❌ 备份hk_backup.tmp不存在，直接使用纯新源"
-              cp ZB_NEW.TXT ZB.TXT
-            fi
+            echo "ℹ️ 无可用 5GTV 缓存，直接复制基底"
+            cp "${BASE}" ZB.TXT
           fi
+
           rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt
+
       - name: Commit & Push file
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          # 删除旧的 refresh 注释，再写入新时间戳
           sed -i '/^_refresh,/d' ZB.TXT
           echo "_refresh,$(date +%s)" >> ZB.TXT
-          git add ZB.TXT
+          git add ZB.TXT cache_5gtv.tmp
           if git diff --cached --quiet; then
             echo "ZB.TXT 无变更，跳过提交"
             exit 0
           fi
-          git commit -m "auto update ZB.TXT | 港台频道复用固定备份+去重"
+          git commit -m "auto update ZB.TXT | 5GTV cache mode"
           git push
