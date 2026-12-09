@@ -31,14 +31,19 @@ jobs:
             rm -f ZB_NEW.TXT
           fi
 
-      - name: 提取5GTV → 港台频道，插入新闻频道前面
+      - name: 提取5GTV → 港台频道，插入新闻频道前面（修复溢出）
         run: |
-          GEN="#genre#"
           CACHE_5GTV="cache_5gtv.tmp"
 
-          # 有新源就从新源提取 5GTV 并更新缓存
           if [ -s ZB_NEW.TXT ]; then
-            awk -v g="$GEN" '/5GTV/, $0 == g { print }' ZB_NEW.TXT > block_5gtv.tmp
+            # 精准抓取：从 5GTV,#genre# 开始，到下一个 *,#genre# 停止
+            awk '
+              BEGIN{in=0}
+              /^5GTV,#genre#/ { print; in=1; next }
+              in && /,#genre#/ { in=0 }
+              in { print }
+            ' ZB_NEW.TXT > block_5gtv.tmp
+
             if [ -s block_5gtv.tmp ]; then
               sed 's/^5GTV/港台频道/' block_5gtv.tmp > "${CACHE_5GTV}"
               echo "✅ 更新港台频道缓存（来自本次5GTV）"
@@ -48,11 +53,10 @@ jobs:
             BASE="ZB.TXT"
           fi
 
-          # 组装：有缓存则插到新闻频道前面；没有缓存直接复制基底
           if [ -s "${CACHE_5GTV}" ]; then
-            awk -v g="$GEN" '
+            awk '
               BEGIN { inserted=0 }
-              /新闻频道/ && inserted == 0 {
+              /新闻频道,#genre#/ && inserted == 0 {
                 system("cat '"${CACHE_5GTV}"'");
                 print;
                 inserted=1;
@@ -66,14 +70,17 @@ jobs:
             echo "ℹ️ 暂无 5GTV 缓存，保持原样"
           fi
 
-          # 清理临时文件
-          rm -f block_5gtv.tmp ZB_NEW.TXT
+          # 删除指定 lotus 链接行
+          sed -i '/lotus.stingray.com\/manifest\/cmusic-cme004-montreal\/samsungtvplus\/dee3e3af-2706-3e77-a952-91b99f6d1819\/5711200\/manifest.m3u8/d' ZB.TXT
+          # 修改分组标记：更新时间,#genre# → 更新时间
+          sed -i 's/^更新时间,#genre#$/更新时间/' ZB.TXT
+
+          rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt
 
       - name: Commit & Push
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          # 追加刷新标记，稳定触发下游 update
           sed -i '/^_refresh,/d' ZB.TXT
           echo "_refresh,$(date +%s)" >> ZB.TXT
 
@@ -82,5 +89,5 @@ jobs:
             echo "无变更，跳过提交"
             exit 0
           fi
-          git commit -m "auto update ZB.TXT | 5GTV→港台频道"
+          git commit -m "auto update ZB.TXT | 调整更新时间标记 + 删除 lotus 链接"
           git push
