@@ -31,11 +31,13 @@ jobs:
             rm -f ZB_NEW.TXT
           fi
 
-      - name: 提取5GTV → 港台频道，插入新闻频道前面
+      - name: 提取5GTV / 读取备份，生成港台频道插入新闻频道前
         run: |
-          CACHE_5GTV="cache_5gtv.tmp"
-          rm -f "${CACHE_5GTV}" block_5gtv.tmp tmp_all.txt
+          BACKUP_5GTV="backup_5gtv.txt"
+          CACHE_INSERT="insert_ht.txt"
+          rm -f "${CACHE_INSERT}" block_5gtv.tmp tmp_all.txt
 
+          SOURCE_FILE=""
           if [ -s ZB_NEW.TXT ]; then
             FLAG=0
             while IFS= read -r line || [ -n "$line" ]; do
@@ -50,33 +52,52 @@ jobs:
             done < ZB_NEW.TXT
 
             if [ -s block_5gtv.tmp ]; then
-              sed 's/^5GTV/港台频道/' block_5gtv.tmp > "${CACHE_5GTV}"
-              echo "✅ 更新港台频道缓存（来自本次5GTV）"
+              # 本次抓到新5GTV → 更新备份文件
+              cp block_5gtv.tmp "${BACKUP_5GTV}"
+              echo "✅ 本次抓到新5GTV，更新备份 backup_5gtv.txt"
             fi
-            BASE="ZB_NEW.TXT"
+            SOURCE_FILE="ZB_NEW.TXT"
           else
-            BASE="ZB.TXT"
+            SOURCE_FILE="ZB.TXT"
           fi
 
-          if [ -s "${CACHE_5GTV}" ]; then
-            FLAG_INS=0
-            while IFS= read -r line || [ -n "$line" ]; do
-              if [ "$FLAG_INS" -eq 0 ] && echo "$line" | grep -q '^新闻频道,#genre#'; then
-                cat "${CACHE_5GTV}"
-                FLAG_INS=1
-              fi
-              echo "$line"
-            done < "${BASE}" > tmp_all.txt
-            mv tmp_all.txt ZB.TXT
+          # 确定用于插入的源：优先新抓取的，没有就用仓库备份
+          if [ -s block_5gtv.tmp ]; then
+            sed 's/^5GTV/港台频道/' block_5gtv.tmp > "${CACHE_INSERT}"
+          elif [ -s "${BACKUP_5GTV}" ]; then
+            sed 's/^5GTV/港台频道/' "${BACKUP_5GTV}" > "${CACHE_INSERT}"
+            echo "ℹ️ 本次未抓到新5GTV，使用仓库备份 backup_5gtv.txt"
           else
-            cp "${BASE}" ZB.TXT
-            echo "ℹ️ 暂无 5GTV 缓存，保持原样"
+            echo "ℹ️ 无5GTV备份，跳过港台分组插入"
           fi
+
+          # 输出文件：剔除原始5GTV块 + 插入港台分组
+          SKIP_5GTV=0
+          FLAG_INS=0
+          while IFS= read -r line || [ -n "$line" ]; do
+            if echo "$line" | grep -q '^5GTV,#genre#'; then
+              SKIP_5GTV=1
+            elif [ "$SKIP_5GTV" -eq 1 ] && echo "$line" | grep -q ',#genre#'; then
+              SKIP_5GTV=0
+              continue
+            fi
+            if [ "$SKIP_5GTV" -eq 1 ]; then
+              continue
+            fi
+
+            if [ "$FLAG_INS" -eq 0 ] && [ -s "${CACHE_INSERT}" ] && echo "$line" | grep -q '^新闻频道,#genre#'; then
+              cat "${CACHE_INSERT}"
+              FLAG_INS=1
+            fi
+            echo "$line"
+          done < "${SOURCE_FILE}" > tmp_all.txt
+
+          mv tmp_all.txt ZB.TXT
 
           sed -i '/lotus.stingray.com\/manifest\/cmusic-cme004-montreal\/samsungtvplus\/dee3e3af-2706-3e77-a952-91b99f6d1819\/5711200\/manifest.m3u8/d' ZB.TXT
           sed -i 's/^更新时间,#genre#$/更新时间/' ZB.TXT
 
-          rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt "${CACHE_5GTV}"
+          rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt "${CACHE_INSERT}"
 
       - name: Commit & Push
         run: |
@@ -85,10 +106,10 @@ jobs:
           sed -i '/^_refresh,/d' ZB.TXT
           echo "_refresh,$(date +%s)" >> ZB.TXT
 
-          git add ZB.TXT
+          git add ZB.TXT backup_5gtv.txt
           if git diff --cached --quiet; then
             echo "无变更，跳过提交"
             exit 0
           fi
-          git commit -m "auto update ZB.TXT | 纯shell处理，避开awk报错 + 调整时间标记 + 删除lotus链接"
+          git commit -m "auto update ZB.TXT | 5GTV备份兜底，港台频道前置插入"
           git push
