@@ -94,8 +94,10 @@ jobs:
 
           mv tmp_all.txt ZB.TXT
 
-          sed -i '/lotus.stingray.com\/manifest\/cmusic-cme004-montreal\/samsungtvplus\/dee3e3af-2706-3e77-a952-91b99f6d1819\/5711200\/manifest.m3u8/d' ZB.TXT
-          sed -i 's/^更新时间,#genre#$/更新时间/' ZB.TXT
+          sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+          sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+          sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+          sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
 
           rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt "${CACHE_INSERT}"
 
