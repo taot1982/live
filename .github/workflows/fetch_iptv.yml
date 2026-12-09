@@ -22,6 +22,12 @@ jobs:
       - name: Run fetch iptv script
         run: python scripts/fetch_iptv.py
 
+      - name: 清理指定备注行
+        run: |
+          if [ -f iptv.txt ]; then
+            sed -i '/by cqshushu | 公众号：医工学习日志/d' iptv.txt
+          fi
+
       - name: Commit and Push
         run: |
           git config --global user.name "github-actions[bot]"
@@ -32,7 +38,8 @@ jobs:
             CHANGES=$(git status --porcelain "$FILE")
             if [ -n "$CHANGES" ]; then
               git commit -m "auto update iptv.txt"
-              git push
+              git pull --rebase origin main
+              git push origin main
               echo "✅ 已提交并推送 iptv.txt"
             else
               echo "ℹ️ 文件无改动，跳过提交"
