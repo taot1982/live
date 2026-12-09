@@ -76,7 +76,7 @@ jobs:
           sed -i '/lotus.stingray.com\/manifest\/cmusic-cme004-montreal\/samsungtvplus\/dee3e3af-2706-3e77-a952-91b99f6d1819\/5711200\/manifest.m3u8/d' ZB.TXT
           sed -i 's/^更新时间,#genre#$/更新时间/' ZB.TXT
 
-          rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt
+          rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt "${CACHE_5GTV}"
 
       - name: Commit & Push
         run: |
@@ -85,7 +85,7 @@ jobs:
           sed -i '/^_refresh,/d' ZB.TXT
           echo "_refresh,$(date +%s)" >> ZB.TXT
 
-          git add ZB.TXT cache_5gtv.tmp
+          git add ZB.TXT
           if git diff --cached --quiet; then
             echo "无变更，跳过提交"
             exit 0
