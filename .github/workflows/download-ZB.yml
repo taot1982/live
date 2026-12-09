@@ -31,7 +31,7 @@ jobs:
             rm -f ZB_NEW.TXT
           fi
 
-      - name: 提取5GTV / 读取备份，生成港台频道插入新闻频道前
+      - name: 提取5GTV / 读取备份，清理指定分组，生成港台频道插入新闻频道前
         run: |
           BACKUP_5GTV="backup_5gtv.txt"
           CACHE_INSERT="insert_ht.txt"
@@ -39,6 +39,12 @@ jobs:
 
           SOURCE_FILE=""
           if [ -s ZB_NEW.TXT ]; then
+            # 先在新下载文件执行删除指定分组
+            sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+            sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+            sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+            sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
+
             FLAG=0
             while IFS= read -r line || [ -n "$line" ]; do
               if echo "$line" | grep -q '^5GTV,#genre#'; then
@@ -52,7 +58,6 @@ jobs:
             done < ZB_NEW.TXT
 
             if [ -s block_5gtv.tmp ]; then
-              # 本次抓到新5GTV → 更新备份文件
               cp block_5gtv.tmp "${BACKUP_5GTV}"
               echo "✅ 本次抓到新5GTV，更新备份 backup_5gtv.txt"
             fi
@@ -61,7 +66,6 @@ jobs:
             SOURCE_FILE="ZB.TXT"
           fi
 
-          # 确定用于插入的源：优先新抓取的，没有就用仓库备份
           if [ -s block_5gtv.tmp ]; then
             sed 's/^5GTV/港台频道/' block_5gtv.tmp > "${CACHE_INSERT}"
           elif [ -s "${BACKUP_5GTV}" ]; then
@@ -71,7 +75,6 @@ jobs:
             echo "ℹ️ 无5GTV备份，跳过港台分组插入"
           fi
 
-          # 输出文件：剔除原始5GTV块 + 插入港台分组
           SKIP_5GTV=0
           FLAG_INS=0
           while IFS= read -r line || [ -n "$line" ]; do
@@ -94,11 +97,6 @@ jobs:
 
           mv tmp_all.txt ZB.TXT
 
-          sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-          sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-          sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-          sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-
           rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt "${CACHE_INSERT}"
 
       - name: Commit & Push
@@ -113,5 +111,6 @@ jobs:
             echo "无变更，跳过提交"
             exit 0
           fi
-          git commit -m "auto update ZB.TXT | 5GTV备份兜底，港台频道前置插入"
-          git push
+          git commit -m "auto update ZB.TXT | 删除指定分组，5GTV备份兜底，港台频道前置插入"
+          git pull --rebase origin main
+          git push origin main
