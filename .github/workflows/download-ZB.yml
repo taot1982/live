@@ -31,18 +31,12 @@ jobs:
             rm -f ZB_NEW.TXT
           fi
 
-      - name: 提取5GTV → 港台频道，插入新闻频道前面（修复溢出）
+      - name: 提取5GTV → 港台频道，插入新闻频道前面（修复awk语法报错）
         run: |
           CACHE_5GTV="cache_5gtv.tmp"
 
           if [ -s ZB_NEW.TXT ]; then
-            # 精准抓取：从 5GTV,#genre# 开始，到下一个 *,#genre# 停止
-            awk '
-              BEGIN{in=0}
-              /^5GTV,#genre#/ { print; in=1; next }
-              in && /,#genre#/ { in=0 }
-              in { print }
-            ' ZB_NEW.TXT > block_5gtv.tmp
+            awk 'BEGIN{in=0}/^5GTV,#genre#/{print;in=1;next}in && /,#genre#/{in=0}in{print}' ZB_NEW.TXT > block_5gtv.tmp
 
             if [ -s block_5gtv.tmp ]; then
               sed 's/^5GTV/港台频道/' block_5gtv.tmp > "${CACHE_5GTV}"
@@ -54,25 +48,16 @@ jobs:
           fi
 
           if [ -s "${CACHE_5GTV}" ]; then
-            awk '
-              BEGIN { inserted=0 }
-              /新闻频道,#genre#/ && inserted == 0 {
-                system("cat '"${CACHE_5GTV}"'");
-                print;
-                inserted=1;
-                next
-              }
-              1
-            ' "${BASE}" > tmp_all.txt
+            awk 'BEGIN{inserted=0}/新闻频道,#genre#/ && inserted==0{system("cat '"${CACHE_5GTV}"'");print;inserted=1;next}1' "${BASE}" > tmp_all.txt
             mv tmp_all.txt ZB.TXT
           else
             cp "${BASE}" ZB.TXT
             echo "ℹ️ 暂无 5GTV 缓存，保持原样"
           fi
 
-          # 删除指定 lotus 链接行
+          # 删除指定 lotus 链接
           sed -i '/lotus.stingray.com\/manifest\/cmusic-cme004-montreal\/samsungtvplus\/dee3e3af-2706-3e77-a952-91b99f6d1819\/5711200\/manifest.m3u8/d' ZB.TXT
-          # 修改分组标记：更新时间,#genre# → 更新时间
+          # 更新时间,#genre# → 更新时间
           sed -i 's/^更新时间,#genre#$/更新时间/' ZB.TXT
 
           rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt
@@ -89,5 +74,5 @@ jobs:
             echo "无变更，跳过提交"
             exit 0
           fi
-          git commit -m "auto update ZB.TXT | 调整更新时间标记 + 删除 lotus 链接"
+          git commit -m "auto update ZB.TXT | 修复awk + 调整时间标记 + 删除lotus链接"
           git push
