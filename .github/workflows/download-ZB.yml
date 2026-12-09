@@ -34,14 +34,20 @@ jobs:
       - name: 提取5GTV → 港台频道，插入新闻频道前面
         run: |
           CACHE_5GTV="cache_5gtv.tmp"
+          rm -f "${CACHE_5GTV}" block_5gtv.tmp tmp_all.txt
 
           if [ -s ZB_NEW.TXT ]; then
-            awk '
-            BEGIN{in=0}
-            /^5GTV,#genre#/ { print; in=1; next }
-            in && /,#genre#/ { in=0 }
-            in { print }
-            ' ZB_NEW.TXT > block_5gtv.tmp
+            FLAG=0
+            while IFS= read -r line || [ -n "$line" ]; do
+              if echo "$line" | grep -q '^5GTV,#genre#'; then
+                FLAG=1
+              elif [ "$FLAG" -eq 1 ] && echo "$line" | grep -q ',#genre#'; then
+                FLAG=0
+              fi
+              if [ "$FLAG" -eq 1 ]; then
+                echo "$line" >> block_5gtv.tmp
+              fi
+            done < ZB_NEW.TXT
 
             if [ -s block_5gtv.tmp ]; then
               sed 's/^5GTV/港台频道/' block_5gtv.tmp > "${CACHE_5GTV}"
@@ -53,27 +59,21 @@ jobs:
           fi
 
           if [ -s "${CACHE_5GTV}" ]; then
-            awk -v cache="${CACHE_5GTV}" '
-            BEGIN { inserted=0 }
-            /新闻频道,#genre#/ && inserted == 0 {
-              cmd = "cat " cache
-              while ((cmd | getline line) > 0) { print line }
-              close(cmd)
-              print
-              inserted = 1
-              next
-            }
-            1
-            ' "${BASE}" > tmp_all.txt
+            FLAG_INS=0
+            while IFS= read -r line || [ -n "$line" ]; do
+              if [ "$FLAG_INS" -eq 0 ] && echo "$line" | grep -q '^新闻频道,#genre#'; then
+                cat "${CACHE_5GTV}"
+                FLAG_INS=1
+              fi
+              echo "$line"
+            done < "${BASE}" > tmp_all.txt
             mv tmp_all.txt ZB.TXT
           else
             cp "${BASE}" ZB.TXT
             echo "ℹ️ 暂无 5GTV 缓存，保持原样"
           fi
 
-          # 删除 lotus 链接
           sed -i '/lotus.stingray.com\/manifest\/cmusic-cme004-montreal\/samsungtvplus\/dee3e3af-2706-3e77-a952-91b99f6d1819\/5711200\/manifest.m3u8/d' ZB.TXT
-          # 修改时间标记行
           sed -i 's/^更新时间,#genre#$/更新时间/' ZB.TXT
 
           rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt
@@ -90,5 +90,5 @@ jobs:
             echo "无变更，跳过提交"
             exit 0
           fi
-          git commit -m "auto update ZB.TXT | 修复awk报错 + 调整时间标记 + 删除lotus链接"
+          git commit -m "auto update ZB.TXT | 纯shell处理，避开awk报错 + 调整时间标记 + 删除lotus链接"
           git push
