@@ -1,4 +1,4 @@
-name: Download ZB.TXT 
+name: Download ZB.TXT
 on:
   workflow_run:
     workflows: ["1.Download zhibo.txt"]
@@ -19,6 +19,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: 安装Python依赖 requests
+        run: pip3 install requests
+
       - name: Download ZB.TXT 临时文件
         env:
           ZB_TARGET_URL: ${{ secrets.ZB_URL }}
@@ -36,7 +39,6 @@ jobs:
           rm -f "${CACHE_INSERT}" block_5gtv.tmp tmp_all.txt
           SOURCE_FILE=""
           if [ -s ZB_NEW.TXT ]; then
-            # 先在新下载文件执行删除指定分组
             sed -i '/广东电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
             sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
             sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
@@ -88,55 +90,20 @@ jobs:
           done < "${SOURCE_FILE}" > tmp_all.txt
           rm -f block_5gtv.tmp ZB_NEW.TXT "${CACHE_INSERT}"
 
-      - name: 央视频道&卫视频道【多线程并发测速】剔除无效链接 + 央视频道按CCTV数字序号排序
-        shell: python -u {0}
+      - name: 央视频道&卫视频道【多线程并发测速】剔除无效链接 + CCTV排序
+        run: python3 scripts/speed_filter.py
+
+      - name: Commit & Push
         run: |
-          import requests, re, os
-          from concurrent.futures import ThreadPoolExecutor, as_completed
-
-          TIMEOUT = 5
-          MAX_WORKERS = 20   # 最大并发，不要设置太高，防止触发请求限制
-
-          def test_task(item):
-              """任务：(原始行, url) 返回 (原始行, 是否有效bool)"""
-              row, url = item
-              try:
-                  r = requests.get(url, timeout=TIMEOUT, stream=True)
-                  if r.status_code < 400:
-                      return (row, True)
-              except Exception:
-                  pass
-              return (row, False)
-
-          def batch_filter(rows):
-              """批量并发测速，**返回顺序与输入完全保持一致**，只保留有效行"""
-              tasks = [(r, r.split(",",1)[1]) for r in rows]
-              results_map = {}
-              with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-                  futures = [executor.submit(test_task, t) for t in tasks]
-                  for fut in as_completed(futures):
-                      row, ok = fut.result()
-                      results_map[row] = ok
-              # 按原始输入顺序过滤，保证卫视原有顺序不变
-              valid_rows = [r for r in rows if results_map.get(r, False)]
-              return valid_rows
-
-          def cctv_sort_key(name):
-              m = re.search(r"CCTV(\d+)", name)
-              if m:
-                  return int(m.group(1))
-              return 9999
-
-          lines_all = open("tmp_all.txt","r",encoding="utf-8").read().splitlines()
-          out = []
-          in_cctv = False
-          in_weishi = False
-          buf_cctv = []
-          buf_weishi = []
-
-          for ln in lines_all:
-              ln_strip = ln.strip()
-              if ln_strip == "":
-                  out.append(ln)
-                  continue
-              if ln == "央视频
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          sed -i '/^_refresh,/d' ZB.TXT
+          echo "_refresh,$(date +%s)" >> ZB.TXT
+          git add ZB.TXT backup_5gtv.txt
+          if git diff --cached --quiet; then
+            echo "无变更，跳过提交"
+            exit 0
+          fi
+          git commit -m "auto update ZB.TXT | 删除指定分组，5GTV备份兜底，港台频道前置插入，多线程测速，CCTV数字排序"
+          git pull --rebase origin main
+          git push origin main
