@@ -26,10 +26,13 @@ def batch_filter(rows):
     return valid_rows
 
 def cctv_sort_key(name):
-    m = re.search(r"CCTV(\d+)", name)
+    # 匹配 CCTV5、CCTV5+、CCTV13
+    m = re.match(r"CCTV(\d+)(\+?)", name)
     if m:
-        return int(m.group(1))
-    return 9999
+        num = int(m.group(1))
+        plus = 1 if m.group(2) == "+" else 0
+        return (num, plus)
+    return (9999, 0)
 
 lines_all = open("tmp_all.txt","r",encoding="utf-8").read().splitlines()
 out = []
@@ -41,14 +44,6 @@ buf_weishi = []
 for ln in lines_all:
     ln_strip = ln.strip()
     if ln_strip == "":
-        out.append(ln)
-        continue
-    if ln == "央视频道,#genre#":
-        in_cctv = True
-        out.append(ln)
-        continue
-    if ln == "卫视频道,#genre#":
-        in_weishi = True
         out.append(ln)
         continue
     if ln.endswith(",#genre#"):
@@ -63,6 +58,10 @@ for ln in lines_all:
             out.extend(valid)
             buf_weishi = []
             in_weishi = False
+        if ln == "央视频道,#genre#":
+            in_cctv = True
+        elif ln == "卫视频道,#genre#":
+            in_weishi = True
         out.append(ln)
         continue
     if in_cctv:
