@@ -94,10 +94,8 @@ jobs:
           OUTPUT=ZB.TXT
           TMP_TV_SEC=tmp_tv_section.tmp
           TMP_CCTV=tmp_cctv.tmp
-          TMP_WEISHI=tmp_weishi.tmp
-          rm -f "${TMP_TV_SEC}" "${TMP_CCTV}" "${TMP_WEISHI}" "${OUTPUT}"
+          rm -f "${TMP_TV_SEC}" "${TMP_CCTV}" "${OUTPUT}"
 
-          # 测速函数：输入一行(频道名,url)，返回0有效/1失效，超时5s
           test_url(){
             local line="$1"
             local url
@@ -115,7 +113,6 @@ jobs:
           IN_CCTV=0
           IN_WEISHI=0
           while IFS= read -r line || [ -n "$line" ]; do
-            # 分组标题
             if echo "$line" | grep -q '^央视频道,#genre#';then
               IN_CCTV=1
               echo "$line" >> "${OUTPUT}"
@@ -126,20 +123,23 @@ jobs:
               echo "$line" >> "${OUTPUT}"
               continue
             fi
-            # 遇到下一个#genre# 标记，退出当前分组
             if echo "$line" | grep -q ',#genre#';then
               if [ $IN_CCTV -eq 1 ];then
-                # 央视分组结束：测速过滤 + 按CCTV数字排序后写入结果
                 > "${TMP_CCTV}"
                 while IFS= read -r tvline || [ -n "$tvline" ];do
                   if test_url "$tvline";then
                     echo "$tvline" >> "${TMP_CCTV}"
                   fi
                 done < "${TMP_TV_SEC}"
-                # 提取CCTV后面数字排序；非CCTV行放后面
                 sort -t',' -k1,1V "${TMP_CCTV}" >> "${OUTPUT}"
                 rm -f "${TMP_TV_SEC}"
                 > "${TMP_TV_SEC}"
                 IN_CCTV=0
               fi
-              if [ $IN_WE
+              if [ $IN_WEISHI -eq 1 ];then
+                while IFS= read -r tvline || [ -n "$tvline" ];do
+                  if test_url "$tvline";then
+                    echo "$tvline" >> "${OUTPUT}"
+                  fi
+                done < "${TMP_TV_SEC}"
+    
