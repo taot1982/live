@@ -4,11 +4,9 @@ on:
     workflows: ["1.Download zhibo.txt"]
     types: [completed]
   workflow_dispatch:
-
 concurrency:
   group: zb-build
   cancel-in-progress: false
-
 jobs:
   download_job:
     runs-on: ubuntu-latest
@@ -36,7 +34,6 @@ jobs:
           BACKUP_5GTV="backup_5gtv.txt"
           CACHE_INSERT="insert_ht.txt"
           rm -f "${CACHE_INSERT}" block_5gtv.tmp tmp_all.txt
-
           SOURCE_FILE=""
           if [ -s ZB_NEW.TXT ]; then
             # 先在新下载文件执行删除指定分组
@@ -44,7 +41,6 @@ jobs:
             sed -i '/湖南电信组播/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
             sed -i '/STV-体育/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
             sed -i '/其他频道/,/[#]genre[#]/{ /[#]genre[#]/!d }' ZB_NEW.TXT
-
             FLAG=0
             while IFS= read -r line || [ -n "$line" ]; do
               if echo "$line" | grep -q '^5GTV,#genre#'; then
@@ -56,7 +52,6 @@ jobs:
                 echo "$line" >> block_5gtv.tmp
               fi
             done < ZB_NEW.TXT
-
             if [ -s block_5gtv.tmp ]; then
               cp block_5gtv.tmp "${BACKUP_5GTV}"
               echo "✅ 本次抓到新5GTV，更新备份 backup_5gtv.txt"
@@ -65,7 +60,6 @@ jobs:
           else
             SOURCE_FILE="ZB.TXT"
           fi
-
           if [ -s block_5gtv.tmp ]; then
             sed 's/^5GTV/港台频道/' block_5gtv.tmp > "${CACHE_INSERT}"
           elif [ -s "${BACKUP_5GTV}" ]; then
@@ -74,7 +68,6 @@ jobs:
           else
             echo "ℹ️ 无5GTV备份，跳过港台分组插入"
           fi
-
           SKIP_5GTV=0
           FLAG_INS=0
           while IFS= read -r line || [ -n "$line" ]; do
@@ -87,30 +80,66 @@ jobs:
             if [ "$SKIP_5GTV" -eq 1 ]; then
               continue
             fi
-
             if [ "$FLAG_INS" -eq 0 ] && [ -s "${CACHE_INSERT}" ] && echo "$line" | grep -q '^新闻频道,#genre#'; then
               cat "${CACHE_INSERT}"
               FLAG_INS=1
             fi
             echo "$line"
           done < "${SOURCE_FILE}" > tmp_all.txt
+          rm -f block_5gtv.tmp ZB_NEW.TXT "${CACHE_INSERT}"
 
-          mv tmp_all.txt ZB.TXT
-
-          rm -f block_5gtv.tmp ZB_NEW.TXT tmp_all.txt "${CACHE_INSERT}"
-
-      - name: Commit & Push
+      - name: 央视频道&卫视频道测速剔除无效链接 + 央视频道按CCTV数字序号排序
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          sed -i '/^_refresh,/d' ZB.TXT
-          echo "_refresh,$(date +%s)" >> ZB.TXT
+          INPUT=tmp_all.txt
+          OUTPUT=ZB.TXT
+          TMP_TV_SEC=tmp_tv_section.tmp
+          TMP_CCTV=tmp_cctv.tmp
+          TMP_WEISHI=tmp_weishi.tmp
+          rm -f "${TMP_TV_SEC}" "${TMP_CCTV}" "${TMP_WEISHI}" "${OUTPUT}"
 
-          git add ZB.TXT backup_5gtv.txt
-          if git diff --cached --quiet; then
-            echo "无变更，跳过提交"
-            exit 0
-          fi
-          git commit -m "auto update ZB.TXT | 删除指定分组，5GTV备份兜底，港台频道前置插入"
-          git pull --rebase origin main
-          git push origin main
+          # 测速函数：输入一行(频道名,url)，返回0有效/1失效，超时5s
+          test_url(){
+            local line="$1"
+            local url
+            url=$(echo "$line" | cut -d',' -f2-)
+            if [ -z "$url" ] || [[ "$url" == *#genre# ]];then
+              return 0
+            fi
+            if curl -s -m 5 -o /dev/null --head "$url";then
+              return 0
+            else
+              return 1
+            fi
+          }
+
+          IN_CCTV=0
+          IN_WEISHI=0
+          while IFS= read -r line || [ -n "$line" ]; do
+            # 分组标题
+            if echo "$line" | grep -q '^央视频道,#genre#';then
+              IN_CCTV=1
+              echo "$line" >> "${OUTPUT}"
+              continue
+            fi
+            if echo "$line" | grep -q '^卫视频道,#genre#';then
+              IN_WEISHI=1
+              echo "$line" >> "${OUTPUT}"
+              continue
+            fi
+            # 遇到下一个#genre# 标记，退出当前分组
+            if echo "$line" | grep -q ',#genre#';then
+              if [ $IN_CCTV -eq 1 ];then
+                # 央视分组结束：测速过滤 + 按CCTV数字排序后写入结果
+                > "${TMP_CCTV}"
+                while IFS= read -r tvline || [ -n "$tvline" ];do
+                  if test_url "$tvline";then
+                    echo "$tvline" >> "${TMP_CCTV}"
+                  fi
+                done < "${TMP_TV_SEC}"
+                # 提取CCTV后面数字排序；非CCTV行放后面
+                sort -t',' -k1,1V "${TMP_CCTV}" >> "${OUTPUT}"
+                rm -f "${TMP_TV_SEC}"
+                > "${TMP_TV_SEC}"
+                IN_CCTV=0
+              fi
+              if [ $IN_WE
