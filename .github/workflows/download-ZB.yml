@@ -88,58 +88,55 @@ jobs:
           done < "${SOURCE_FILE}" > tmp_all.txt
           rm -f block_5gtv.tmp ZB_NEW.TXT "${CACHE_INSERT}"
 
-      - name: 央视频道&卫视频道测速剔除无效链接 + 央视频道按CCTV数字序号排序
+      - name: 央视频道&卫视频道【多线程并发测速】剔除无效链接 + 央视频道按CCTV数字序号排序
+        shell: python -u {0}
         run: |
-          INPUT=tmp_all.txt
-          OUTPUT=ZB.TXT
-          TMP_TV_SEC=tmp_tv_section.tmp
-          TMP_CCTV=tmp_cctv.tmp
-          rm -f "${TMP_TV_SEC}" "${TMP_CCTV}" "${OUTPUT}"
+          import requests, re, os
+          from concurrent.futures import ThreadPoolExecutor, as_completed
 
-          test_url(){
-            local line="$1"
-            local url
-            url=$(echo "$line" | cut -d',' -f2-)
-            if [ -z "$url" ] || [[ "$url" == *#genre# ]];then
-              return 0
-            fi
-            if curl -s -m 5 -o /dev/null --head "$url";then
-              return 0
-            else
-              return 1
-            fi
-          }
+          TIMEOUT = 5
+          MAX_WORKERS = 20   # 最大并发，不要设置太高，防止触发请求限制
 
-          IN_CCTV=0
-          IN_WEISHI=0
-          while IFS= read -r line || [ -n "$line" ]; do
-            if echo "$line" | grep -q '^央视频道,#genre#';then
-              IN_CCTV=1
-              echo "$line" >> "${OUTPUT}"
-              continue
-            fi
-            if echo "$line" | grep -q '^卫视频道,#genre#';then
-              IN_WEISHI=1
-              echo "$line" >> "${OUTPUT}"
-              continue
-            fi
-            if echo "$line" | grep -q ',#genre#';then
-              if [ $IN_CCTV -eq 1 ];then
-                > "${TMP_CCTV}"
-                while IFS= read -r tvline || [ -n "$tvline" ];do
-                  if test_url "$tvline";then
-                    echo "$tvline" >> "${TMP_CCTV}"
-                  fi
-                done < "${TMP_TV_SEC}"
-                sort -t',' -k1,1V "${TMP_CCTV}" >> "${OUTPUT}"
-                rm -f "${TMP_TV_SEC}"
-                > "${TMP_TV_SEC}"
-                IN_CCTV=0
-              fi
-              if [ $IN_WEISHI -eq 1 ];then
-                while IFS= read -r tvline || [ -n "$tvline" ];do
-                  if test_url "$tvline";then
-                    echo "$tvline" >> "${OUTPUT}"
-                  fi
-                done < "${TMP_TV_SEC}"
-    
+          def test_task(item):
+              """任务：(原始行, url) 返回 (原始行, 是否有效bool)"""
+              row, url = item
+              try:
+                  r = requests.get(url, timeout=TIMEOUT, stream=True)
+                  if r.status_code < 400:
+                      return (row, True)
+              except Exception:
+                  pass
+              return (row, False)
+
+          def batch_filter(rows):
+              """批量并发测速，**返回顺序与输入完全保持一致**，只保留有效行"""
+              tasks = [(r, r.split(",",1)[1]) for r in rows]
+              results_map = {}
+              with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+                  futures = [executor.submit(test_task, t) for t in tasks]
+                  for fut in as_completed(futures):
+                      row, ok = fut.result()
+                      results_map[row] = ok
+              # 按原始输入顺序过滤，保证卫视原有顺序不变
+              valid_rows = [r for r in rows if results_map.get(r, False)]
+              return valid_rows
+
+          def cctv_sort_key(name):
+              m = re.search(r"CCTV(\d+)", name)
+              if m:
+                  return int(m.group(1))
+              return 9999
+
+          lines_all = open("tmp_all.txt","r",encoding="utf-8").read().splitlines()
+          out = []
+          in_cctv = False
+          in_weishi = False
+          buf_cctv = []
+          buf_weishi = []
+
+          for ln in lines_all:
+              ln_strip = ln.strip()
+              if ln_strip == "":
+                  out.append(ln)
+                  continue
+              if ln == "央视频
