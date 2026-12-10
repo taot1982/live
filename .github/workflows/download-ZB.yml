@@ -1,4 +1,4 @@
-name: Download ZB.TXT
+name: Download ZB.TXT 
 on:
   workflow_run:
     workflows: ["1.Download zhibo.txt"]
