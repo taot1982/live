@@ -1,0 +1,39 @@
+name: Fetch StevenPro Save To Repo
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */12 * * *"
+
+concurrency:
+  group: save-stevenpro
+  cancel-in-progress: false
+
+jobs:
+  fetch_save:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download stevenpro.json
+        run: |
+          python3 - <<'PY'
+import requests
+url = "https://sttv-c3j.pages.dev/stevenpro.json"
+out = "stevenpro.json"
+resp = requests.get(url, timeout=30)
+resp.raise_for_status()
+with open(out, "w", encoding="utf-8") as f:
+    f.write(resp.text)
+print("saved")
+PY
+
+      - name: Commit push
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add stevenpro.json
+          git commit -m "update stevenpro.json direct fetch" || echo "no change"
+          git push
