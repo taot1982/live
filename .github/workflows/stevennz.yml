@@ -1,4 +1,4 @@
-name: Fetch Stevennz Save To Repo(含体育)
+name: Fetch Stevennz Json (含体育)
 on:
   workflow_dispatch:
   schedule:
