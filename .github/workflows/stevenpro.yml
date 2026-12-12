@@ -1,4 +1,4 @@
-name: Fetch StevenPro Save To Repo
+name: Fetch StevenPro Json
 on:
   workflow_dispatch:
   schedule:
