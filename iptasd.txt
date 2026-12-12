@@ -664,8 +664,8 @@ CETV-4,video://https://edu.cctv.com/cetv/
 上海都市,http://47.99.202.156:8018/daili/shylhd.m3u8?v=1111vvw&line=0
 上海都市,http://47.99.202.156:8018/daili/shylhd.m3u8?v=1111vvw&line=1
 上海都市,http://47.99.202.156:8018/daili/shylhd.m3u8?v=1111vvw&line=2
-五星体育,http://47.99.202.156:8018/daili/wxtyhd.m3u8?v=1111vvw&line=0
 五星体育,http://47.99.202.156:8018/daili/wxtyhd.m3u8?v=1111vvw&line=1
+五星体育,http://47.99.202.156:8018/daili/wxtyhd.m3u8?v=1111vvw&line=0
 五星体育,http://47.99.202.156:8018/daili/wxtyhd.m3u8?v=1111vvw&line=2
 游戏风云,http://47.99.202.156:8018/daili/yxfyhd.m3u8?v=1111vvw&line=0
 游戏风云,http://47.99.202.156:8018/daili/yxfyhd.m3u8?v=1111vvw&line=1
@@ -1940,4 +1940,4 @@ CGTN广播,video://https://apicnrapp.cnr.cn/html/play.html?channelId=1120
 新疆柯语广播,video://https://apicnrapp.cnr.cn/html/play.html?channelId=509
 新疆兵团综合,video://https://apicnrapp.cnr.cn/html/play.html?channelId=512
 新疆绿色广播,video://https://apicnrapp.cnr.cn/html/play.html?channelId=1033
-# AUTO_UPDATE_TIME: 2026-12-11 02:57:59
+# AUTO_UPDATE_TIME: 2026-12-12 02:58:29
