@@ -1,0 +1,30 @@
+name: Fetch Stevennz Save To Repo(含体育)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */12 * * *"
+
+concurrency:
+  group: save-stevennz
+  cancel-in-progress: false
+
+jobs:
+  fetch_save:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download stevennz.json by curl
+        run: |
+          curl -fsSL -o stevennz.json "https://sttv-c3j.pages.dev/stevennz.json"
+
+      - name: Commit push
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add stevennz.json
+          git commit -m "update stevennz.json direct fetch" || echo "no change"
+          git push
