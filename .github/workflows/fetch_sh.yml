@@ -1,4 +1,4 @@
-name: Fetch Shanghai TV Second Group
+name: Fetch Second Shanghai Group
 on:
   workflow_dispatch:
   schedule:
@@ -17,7 +17,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch and extract the second "上海" group
+      - name: Fetch & extract second "上海" group (#genre#)
         run: |
           python3 - <<'PY'
           import requests
@@ -29,24 +29,26 @@ jobs:
           resp.raise_for_status()
           lines = resp.text.splitlines()
 
-          sh_group_count = 0
+          sh_count = 0
           capture = False
           output = []
 
           for line in lines:
-              stripped = line.strip()
-              if stripped.startswith("#group"):
-                  if "上海" in stripped:
-                      sh_group_count += 1
-                  capture = (sh_group_count == 2)
-                  if capture:
-                      output.append(line)
-              elif capture:
-                  output.append(line)
+            stripped = line.strip()
+            # 分组头标记：xxx,#genre#
+            if stripped.endswith(",#genre#"):
+              if "上海" in stripped:
+                sh_count += 1
+              # 开始捕获第二个上海分组，遇到新分组头就停止
+              capture = (sh_count == 2)
+              if capture:
+                output.append(line)
+            elif capture:
+              output.append(line)
 
           with open(out_file, "w", encoding="utf-8") as f:
               f.write("\n".join(output))
-          print(f"已提取第2个上海分组，共 {len(output)} 行")
+          print(f"提取完成，行数：{len(output)}")
           PY
 
       - name: Commit & Push
@@ -54,5 +56,5 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add SH.txt
-          git diff --quiet && git diff --staged --quiet || git commit -m "update SH.txt [second sh group]"
+          git diff --quiet && git diff --staged --quiet || git commit -m "update SH.txt 第二个上海分组"
           git push
