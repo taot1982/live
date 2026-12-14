@@ -3,9 +3,6 @@
 上海新闻综合,http://8.138.7.223/tv/5gtv.php?id=36
 上海新闻综合,http://58.38.21.24:4022/udp/233.18.204.57:5140
 上海新闻综合,http://180.165.60.63:4022/udp/233.18.204.57:5140
-上海新闻HD,http://121.199.48.54/live1/jsbv2b.m3u8?id=shxwhd&usign=5Uws_NngCeCoRDPwcluL8g
-上海新闻HD,http://121.199.48.54/live1/jsbv1.m3u8?id=shxwhd&usign=5Uws_NngCeCoRDPwcluL8g
-上海新闻HD,http://121.199.48.54/live1/bstv.m3u8?id=shxwhd&usign=5Uws_NngCeCoRDPwcluL8g
 五星体育,http://47.99.202.156:8019/daili/wxtyhd.m3u8?v=1111vvw&line=1
 五星体育,http://47.99.202.156:8019/daili/wxtyhd.m3u8?v=1111vvw&line=2
 五星体育,http://47.99.202.156:8019/daili/wxtyhd.m3u8?v=1111vvw&line=0
