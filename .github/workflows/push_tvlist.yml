@@ -1,0 +1,28 @@
+name: Fetch tvlist and save
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: push-tvlist
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch tvlist.php
+        run: |
+          curl -fsSL "http://38.75.136.137:88/api/tvlist.php" -o tvlist_home.txt
+
+      - name: Commit Push
+        run: |
+          git config --global user.name "actions-bot"
+          git config --global user.email "bot@github.com"
+          git add tvlist_home.txt
+          git commit -m "auto fetch tvlist" || echo "no change"
+          git push
