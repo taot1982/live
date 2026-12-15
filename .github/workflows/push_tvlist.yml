@@ -17,7 +17,7 @@ jobs:
 
       - name: Copy temp to target
         run: |
-          cp tmp_upload.txt tvlist_home.txt
+          cp tvlist_upload.txt tvlist_home.txt
 
       - name: Commit & Push
         run: |
