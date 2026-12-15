@@ -1,4 +1,4 @@
-name: Fetch tvlist and save
+name: Save from temp upload
 on:
   workflow_dispatch:
 
@@ -15,14 +15,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch tvlist.php
+      - name: Copy temp to target
         run: |
-          curl -fsSL "http://38.75.136.137:88/api/tvlist.php" -o tvlist_home.txt
+          cp tmp_upload.txt tvlist_home.txt
 
-      - name: Commit Push
+      - name: Commit & Push
         run: |
           git config --global user.name "actions-bot"
           git config --global user.email "bot@github.com"
           git add tvlist_home.txt
-          git commit -m "auto fetch tvlist" || echo "no change"
+          git commit -m "OpenWrt final tvlist_home" || echo "no change"
           git push
