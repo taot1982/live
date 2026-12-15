@@ -1,5 +1,9 @@
 2# 更新时间: 2026-11-21 01:14:42
 上海频道,#genre#
+CCTV-1HD,http://121.199.48.54/live1/jsbv2b.m3u8?id=cctv1hd&usign=U_BgiGLL7I8w3j2McQS8LA
+CCTV-1HD,http://121.199.48.54/live1/dsdq.m3u8?id=cctv1hd&usign=U_BgiGLL7I8w3j2McQS8LA
+CCTV-1HD,http://121.199.48.54/live1/jsbv2b.m3u8?id=cctv1hd&usign=2YJC54gh4ZNRfJHKFu4EFw
+CCTV-1HD,http://121.199.48.54/live1/dsdq.m3u8?id=cctv1hd&usign=2YJC54gh4ZNRfJHKFu4EFw
 上海新闻综合,http://8.138.7.223/tv/5gtv.php?id=36
 上海新闻综合,http://58.38.21.24:4022/udp/233.18.204.57:5140
 上海新闻综合,http://180.165.60.63:4022/udp/233.18.204.57:5140
