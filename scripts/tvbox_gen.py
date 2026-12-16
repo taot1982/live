@@ -13,11 +13,6 @@ DROP_GROUP_KEYWORDS = {"咪咕·体育", "江苏电信·组播","辽宁联通·�
 CARRY_OVER_KEYWORDS = ("稳定源",)
 MULTICAST_KEYWORD = "组播"
 
-CCTV_ORDER = [
-    "CCTV1", "CCTV2", "CCTV3", "CCTV4", "CCTV5", "CCTV5+",
-    "CCTV6", "CCTV7", "CCTV8", "CCTV9", "CCTV10",
-    "CCTV11", "CCTV12", "CCTV13", "CCTV14", "CCTV15", "CCTV17"
-]
 OLD_SRC_GROUP = "国内·🇨🇳央卫视频道❸"
 TARGET_GROUP = "央视频·央视卫视"
 
@@ -51,41 +46,20 @@ def parse_m3u(text):
         and "," not in i["name"]]
 
 def rework_central_group(items):
-    # 拆分：源分组频道 / 需要删掉的旧目标分组 / 其余频道
     src_list = []
     rest = []
     for it in items:
         if it["group"] == OLD_SRC_GROUP:
             src_list.append(it)
         elif it["group"] == TARGET_GROUP:
-            # 直接丢弃原有旧的央视频·央视卫视
+            # 删除原有旧的央视频·央视卫视
             continue
         else:
             rest.append(it)
-
-    cctv_map = {}
-    weishi_list = []
+    # 只改名，内部顺序完全保留
     for it in src_list:
-        n = it["name"]
-        matched_key = None
-        for key in CCTV_ORDER:
-            if re.match(rf'^{re.escape(key)}[ \-\+]?', n, re.IGNORECASE):
-                matched_key = key
-                break
-        if matched_key:
-            cctv_map[matched_key] = it
-        else:
-            weishi_list.append(it)
-
-    sorted_cctv = []
-    for k in CCTV_ORDER:
-        if k in cctv_map:
-            sorted_cctv.append(cctv_map[k])
-    new_group_items = sorted_cctv + weishi_list
-    for it in new_group_items:
         it["group"] = TARGET_GROUP
-
-    return rest + new_group_items
+    return rest + src_list
 
 def to_txt(items):
     gm, order = {}, []
