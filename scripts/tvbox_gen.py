@@ -50,16 +50,6 @@ def parse_m3u(text):
         and not any(k in i["group"] for k in DROP_GROUP_KEYWORDS)
         and "," not in i["name"]]
 
-def dedup(items):
-    seen, out = set(), []
-    for i in items:
-        key = (i["group"], i["name"], i["url"])
-        if key not in seen:
-            seen.add(key)
-            out.append(i)
-    print(f"[去重统计] 去重前：{len(items)} 条，去重后：{len(out)} 条")
-    return out
-
 def rework_central_group(items):
     # 拆分：源分组频道 / 需要删掉的旧目标分组 / 其余频道
     src_list = []
@@ -192,7 +182,6 @@ def main():
     items = carry_over_stable(items, prev_groups)
     items = carry_over_multicast(items, prev_groups)
     items = rework_central_group(items)
-    items = dedup(items)
 
     write_file(out_path, to_txt(items))
     ts = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
