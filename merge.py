@@ -32,7 +32,7 @@ CCTV5_PLUS_RE = re.compile(r"^\s*CCTV5\+")
 CCTV1_RE = re.compile(r"^CCTV-?1(?!\d)")
 
 IPTV_HEADER_KEYWORDS = ("类型：", "节目数量", "公众号")
-IPTV_FIRST_GROUP_NAME = "东方有线"
+IPTV_FIRST_GROUP_NAME = "上海主力"
 
 ZB_DROP_GROUPS = ("央视频", "咪咕·央视", "咪咕央卫", "测试频道")
 ZB_KEEP_GROUPS = ("央视频道",)
@@ -214,7 +214,7 @@ def extract_oriental_and_4k(file_path: str) -> tuple[list[str], list[str]]:
             orient_block.append(line_strip)
         if in_other:
             other_block.append(line_strip)
-    print(f"{file_path} 东方有线：{len(orient_block)} 行，4K+轮播：{len(other_block)} 行")
+    print(f"{file_path} 上海主力：{len(orient_block)} 行，4K+轮播：{len(other_block)} 行")
     return orient_block, other_block
 
 
@@ -240,7 +240,7 @@ def filter_zb(file_path: str) -> list[str]:
             continue
         if in_drop_group:
             continue
-        line_strip = line_strip.replace("吉林松原酒店 吉林联通", "东方有线")
+        line_strip = line_strip.replace("吉林松原酒店 吉林联通", "上海主力")
         out.append(line_strip)
     msg = f"{file_path} 保留行数：{len(out)}"
     if dropped:
@@ -672,7 +672,7 @@ def main():
     part4 = extract_cctv_migu(TVBOX_FILE)
     part3 = filter_zb(ZB_FILE)
 
-    if orient_block and orient_block[0] == "东方有线,#genre#" and "东方有线,#genre#" in part1:
+    if orient_block and orient_block[0] == "上海主力,#genre#" and "上海主力,#genre#" in part1:
         orient_block = orient_block[1:]
 
     final = part1 + orient_block + part_sh + other_block + part_gq + part4 + part3
