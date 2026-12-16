@@ -45,7 +45,7 @@ ZB_EXTRA_GROUP = "央视咪咕"
 ZB_EXTRA_TARGET = TVBOX_RENAME["稳定源"]
 
 SHANGHAI_UA = "AppleCoreMedia/1.0.0.15F79 (iPhone; U; CPU OS 11_4 like Mac OS X; zh_cn)"
-UA_GROUPS = {"上海频道": SHANGHAI_UA}
+UA_GROUPS = {"上海备用": SHANGHAI_UA}
 UA_MODE = "off"
 UA_M3U_FILE = "live_ua.m3u"
 UA_PROXY_BASE = os.environ.get("UA_PROXY_BASE", "http://192.168.1.100:8090")
@@ -325,7 +325,7 @@ def extract_cctv_migu(file_path: str) -> list[str]:
 def extract_shanghai(file_path: str) -> list[str]:
     lines = read_lines(file_path)
     if lines is None:
-        print(f"⚠️ 文件 {file_path} 不存在，跳过上海频道分组")
+        print(f"⚠️ 文件 {file_path} 不存在，跳过上海备用分组")
         return []
     out = []
     in_group = False
@@ -333,7 +333,7 @@ def extract_shanghai(file_path: str) -> list[str]:
         line_strip = line.strip()
         if not line_strip or is_noise(line_strip):
             continue
-        if line_strip == "上海频道,#genre#":
+        if line_strip == "上海备用,#genre#":
             in_group = True
             out.append(line_strip)
             continue
@@ -342,7 +342,7 @@ def extract_shanghai(file_path: str) -> list[str]:
             continue
         if in_group:
             out.append(line_strip)
-    print(f"{file_path} 提取【上海频道】分组行数：{len(out)}")
+    print(f"{file_path} 提取【上海备用】分组行数：{len(out)}")
     return out
 
 
