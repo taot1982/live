@@ -5,7 +5,7 @@ from datetime import datetime
 INPUT_FILE = "iptasd.txt"
 OUTPUT_FILE = "shiptv.txt"
 TARGET_GROUP = "上海频道1"
-NEW_GROUP = "上海频道,#genre#"
+NEW_GROUP = "上海备用,#genre#"
 PREFIX = "http://47.99.202.156"
 
 def main():
