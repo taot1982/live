@@ -62,7 +62,6 @@ def dedup(items):
     return out
 
 def reorder_cn_chan(items):
-    # 拆分出源分组频道、目标分组原有频道、其余频道
     src_group_list = []
     target_origin = []
     rest = []
@@ -74,32 +73,33 @@ def reorder_cn_chan(items):
         else:
             rest.append(it)
 
-    # 源分组内区分央视 / 卫视
     cctv_map = {}
     weishi_list = []
+    # 宽松匹配：CCTV1 / CCTV-1 / CCTV 1 / CCTV1 HD
     for it in src_group_list:
         n = it["name"]
-        matched = False
-        for cctv in CCTV_ORDER:
-            if n.startswith(cctv):
-                cctv_map[cctv] = it
-                matched = True
+        found = None
+        for cctv_key in CCTV_ORDER:
+            pat = re.compile(rf'^{re.escape(cctv_key)}[ \-\+]?', re.IGNORECASE)
+            if pat.match(n):
+                found = cctv_key
                 break
-        if not matched:
+        if found:
+            cctv_map[found] = it
+            print(f"[匹配CCTV] {n} → {found}")
+        else:
             weishi_list.append(it)
+            print(f"[归入卫视] {n}")
 
-    # 按预设顺序排央视
     sorted_cctv = []
     for key in CCTV_ORDER:
         if key in cctv_map:
             sorted_cctv.append(cctv_map[key])
 
-    # 合并：排序央视 + 原顺序卫视 → 放在目标分组最前面，再接目标分组原有频道
     new_target_group = sorted_cctv + weishi_list + target_origin
     for it in new_target_group:
         it["group"] = TARGET_GROUP_NAME
 
-    # 组装全部：其余分组 + 新目标分组
     return rest + new_target_group
 
 def to_txt(items):
@@ -196,9 +196,8 @@ def main():
 
     items = carry_over_stable(items, prev_groups)
     items = carry_over_multicast(items, prev_groups)
-    # 【新增】重组央卫分组逻辑，放在继承之后、去重之前
-    items = reorder_cn_chan(items)
-    items = dedup(items)
+    items = dedup(items)          # 先去重
+    items = reorder_cn_chan(items)# 再重组分组
 
     write_file(out_path, to_txt(items))
     ts = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
