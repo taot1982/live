@@ -13,14 +13,13 @@ DROP_GROUP_KEYWORDS = {"咪咕·体育", "江苏电信·组播","辽宁联通·�
 CARRY_OVER_KEYWORDS = ("稳定源",)
 MULTICAST_KEYWORD = "组播"
 
-# 固定央视排序
 CCTV_ORDER = [
     "CCTV1", "CCTV2", "CCTV3", "CCTV4", "CCTV5", "CCTV5+",
     "CCTV6", "CCTV7", "CCTV8", "CCTV9", "CCTV10",
     "CCTV11", "CCTV12", "CCTV13", "CCTV14", "CCTV15", "CCTV17"
 ]
-SOURCE_GROUP_NAME = "国内·🇨🇳央卫视频道❸"
-TARGET_GROUP_NAME = "央视频·央视卫视"
+OLD_SRC_GROUP = "国内·🇨🇳央卫视频道❸"
+TARGET_GROUP = "央视频·央视卫视"
 
 def fetch(url, timeout=25, proxy=None):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http":proxy,"https":proxy}) if proxy else urllib.request.ProxyHandler({}))
@@ -61,46 +60,42 @@ def dedup(items):
     print(f"[去重统计] 去重前：{len(items)} 条，去重后：{len(out)} 条")
     return out
 
-def reorder_cn_chan(items):
-    src_group_list = []
-    target_origin = []
+def rework_central_group(items):
+    # 拆分：源分组频道 / 需要删掉的旧目标分组 / 其余频道
+    src_list = []
     rest = []
     for it in items:
-        if it["group"] == SOURCE_GROUP_NAME:
-            src_group_list.append(it)
-        elif it["group"] == TARGET_GROUP_NAME:
-            target_origin.append(it)
+        if it["group"] == OLD_SRC_GROUP:
+            src_list.append(it)
+        elif it["group"] == TARGET_GROUP:
+            # 直接丢弃原有旧的央视频·央视卫视
+            continue
         else:
             rest.append(it)
 
     cctv_map = {}
     weishi_list = []
-    # 宽松匹配：CCTV1 / CCTV-1 / CCTV 1 / CCTV1 HD
-    for it in src_group_list:
+    for it in src_list:
         n = it["name"]
-        found = None
-        for cctv_key in CCTV_ORDER:
-            pat = re.compile(rf'^{re.escape(cctv_key)}[ \-\+]?', re.IGNORECASE)
-            if pat.match(n):
-                found = cctv_key
+        matched_key = None
+        for key in CCTV_ORDER:
+            if re.match(rf'^{re.escape(key)}[ \-\+]?', n, re.IGNORECASE):
+                matched_key = key
                 break
-        if found:
-            cctv_map[found] = it
-            print(f"[匹配CCTV] {n} → {found}")
+        if matched_key:
+            cctv_map[matched_key] = it
         else:
             weishi_list.append(it)
-            print(f"[归入卫视] {n}")
 
     sorted_cctv = []
-    for key in CCTV_ORDER:
-        if key in cctv_map:
-            sorted_cctv.append(cctv_map[key])
+    for k in CCTV_ORDER:
+        if k in cctv_map:
+            sorted_cctv.append(cctv_map[k])
+    new_group_items = sorted_cctv + weishi_list
+    for it in new_group_items:
+        it["group"] = TARGET_GROUP
 
-    new_target_group = sorted_cctv + weishi_list + target_origin
-    for it in new_target_group:
-        it["group"] = TARGET_GROUP_NAME
-
-    return rest + new_target_group
+    return rest + new_group_items
 
 def to_txt(items):
     gm, order = {}, []
@@ -196,8 +191,8 @@ def main():
 
     items = carry_over_stable(items, prev_groups)
     items = carry_over_multicast(items, prev_groups)
-    items = dedup(items)          # 先去重
-    items = reorder_cn_chan(items)# 再重组分组
+    items = rework_central_group(items)
+    items = dedup(items)
 
     write_file(out_path, to_txt(items))
     ts = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
