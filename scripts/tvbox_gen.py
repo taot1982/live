@@ -13,6 +13,15 @@ DROP_GROUP_KEYWORDS = {"咪咕·体育", "江苏电信·组播","辽宁联通·�
 CARRY_OVER_KEYWORDS = ("稳定源",)
 MULTICAST_KEYWORD = "组播"
 
+# 固定央视排序
+CCTV_ORDER = [
+    "CCTV1", "CCTV2", "CCTV3", "CCTV4", "CCTV5", "CCTV5+",
+    "CCTV6", "CCTV7", "CCTV8", "CCTV9", "CCTV10",
+    "CCTV11", "CCTV12", "CCTV13", "CCTV14", "CCTV15", "CCTV17"
+]
+SOURCE_GROUP_NAME = "国内·🇨🇳央卫视频道❸"
+TARGET_GROUP_NAME = "央视频·央视卫视"
+
 def fetch(url, timeout=25, proxy=None):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http":proxy,"https":proxy}) if proxy else urllib.request.ProxyHandler({}))
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
@@ -51,6 +60,47 @@ def dedup(items):
             out.append(i)
     print(f"[去重统计] 去重前：{len(items)} 条，去重后：{len(out)} 条")
     return out
+
+def reorder_cn_chan(items):
+    # 拆分出源分组频道、目标分组原有频道、其余频道
+    src_group_list = []
+    target_origin = []
+    rest = []
+    for it in items:
+        if it["group"] == SOURCE_GROUP_NAME:
+            src_group_list.append(it)
+        elif it["group"] == TARGET_GROUP_NAME:
+            target_origin.append(it)
+        else:
+            rest.append(it)
+
+    # 源分组内区分央视 / 卫视
+    cctv_map = {}
+    weishi_list = []
+    for it in src_group_list:
+        n = it["name"]
+        matched = False
+        for cctv in CCTV_ORDER:
+            if n.startswith(cctv):
+                cctv_map[cctv] = it
+                matched = True
+                break
+        if not matched:
+            weishi_list.append(it)
+
+    # 按预设顺序排央视
+    sorted_cctv = []
+    for key in CCTV_ORDER:
+        if key in cctv_map:
+            sorted_cctv.append(cctv_map[key])
+
+    # 合并：排序央视 + 原顺序卫视 → 放在目标分组最前面，再接目标分组原有频道
+    new_target_group = sorted_cctv + weishi_list + target_origin
+    for it in new_target_group:
+        it["group"] = TARGET_GROUP_NAME
+
+    # 组装全部：其余分组 + 新目标分组
+    return rest + new_target_group
 
 def to_txt(items):
     gm, order = {}, []
@@ -109,7 +159,6 @@ def carry_over_multicast(items, prev_groups):
         gn = g["group"]
         if gn in have or not g["items"]:
             continue
-        # 地方组播判定：包含组播，并且分组名 != "组播"
         if MULTICAST_KEYWORD in gn and gn != MULTICAST_KEYWORD:
             pos = min(len(order), len(order)) if order else 0
             insert = [{"group": gn, "name": n, "url": u} for n,u in g["items"]]
@@ -147,6 +196,8 @@ def main():
 
     items = carry_over_stable(items, prev_groups)
     items = carry_over_multicast(items, prev_groups)
+    # 【新增】重组央卫分组逻辑，放在继承之后、去重之前
+    items = reorder_cn_chan(items)
     items = dedup(items)
 
     write_file(out_path, to_txt(items))
