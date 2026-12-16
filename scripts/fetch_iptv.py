@@ -11,6 +11,7 @@ OUTPUT_PATH = "iptv.txt"
 # 上海频道关键词，可自行增减
 SHANGHAI_KEYWORDS = ["上海", "东方卫视", "上视", "纪实人文", "都市", "五星体育", "哈哈炫动"]
 
+
 def process_channel_line(line):
     """处理频道行：返回处理后的行；SD频道返回None；注释/说明行返回None"""
     if not line.strip():
@@ -36,6 +37,7 @@ def process_channel_line(line):
     new_name = re.sub(r"HD", "", name, flags=re.IGNORECASE).strip()
     return f"{new_name},{url}"
 
+
 def main():
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -44,17 +46,16 @@ def main():
     retry_strategy = Retry(
         total=3,
         backoff_factor=1,
-        status_forcelist=[500,502,503,504,429]
+        status_forcelist=[500, 502, 503, 504, 429]
     )
     adapter = HTTPAdapter(max_retries=retry_strategy)
     session.mount("http://", adapter)
     session.mount("https://", adapter)
 
     try:
-        resp = session.get(UPSTREAM_URL, headers=headers, timeout=(8,15))
+        resp = session.get(UPSTREAM_URL, headers=headers, timeout=(8, 15))
         resp.raise_for_status()
         raw = resp.content
-
         text = None
         # 依次尝试编码解析原始字节
         for enc in ["utf-8", "gb18030", "gbk", "big5"]:
@@ -69,6 +70,7 @@ def main():
 
         lines = text.splitlines()
         shanghai_lines = []
+        fourk_lines = []
         other_lines = []
         dropped_sd = 0
         cctv1_first_removed = False
@@ -86,17 +88,20 @@ def main():
                 continue
 
             name_part = processed.split(",")[0]
-            if any(k in name_part for k in SHANGHAI_KEYWORDS):
+            # 4K频道优先归入4K分组
+            if "4K" in name_part:
+                fourk_lines.append(processed)
+            elif any(k in name_part for k in SHANGHAI_KEYWORDS):
                 shanghai_lines.append(processed)
             else:
                 other_lines.append(processed)
 
-        # 输出单个文件iptv.txt，统一分组名称【东方有线】，上海频道排在分组最前面
+        # 输出单个文件iptv.txt，分组名称改为【上海主力】
+        # 顺序：上海频道 → 4K频道 → 其余频道
         final_lines = []
-        final_lines.append("东方有线,#genre#")
-        # 上海地区频道放前列
+        final_lines.append("上海主力,#genre#")
         final_lines.extend(shanghai_lines)
-        # 其余央视卫视频道接在后面
+        final_lines.extend(fourk_lines)
         final_lines.extend(other_lines)
 
         # 更新时间标记
@@ -106,11 +111,12 @@ def main():
         with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
             f.write("\n".join(final_lines))
 
-        print(f"✅ 成功更新 {OUTPUT_PATH}，剔除SD频道 {dropped_sd} 条；上海频道 {len(shanghai_lines)} 条，其余频道 {len(other_lines)} 条")
+        print(f"✅ 成功更新 {OUTPUT_PATH}，剔除SD频道 {dropped_sd} 条；上海频道 {len(shanghai_lines)} 条；4K频道 {len(fourk_lines)} 条；其余频道 {len(other_lines)} 条")
 
     except Exception as e:
         print(f"⚠️ 拉取iptv源失败：{e}")
         print("⚠️ 保留原有 iptv.txt，不覆盖，继续执行后续任务")
+
 
 if __name__ == "__main__":
     main()
