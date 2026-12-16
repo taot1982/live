@@ -79,41 +79,6 @@
       "searchable": 1,
       "type": 1
     },
-//李根影院
-           {
-      "key": "全部.py\/李根影院\/总统电影[py]",
-      "name": "总统电影[py]",
-      "type": 3,
-      "api": "file:\/\/\/storage\/emulated\/0\/json.txt\/全部.py\/李根影院\/总统电影.py",
-      "ext": "",
-      "proxy": "",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1
-    },
- {
-      "key": "全部.py\/李根影院\/总统影院1[py]",
-      "name": "总统影院1[py]",
-      "type": 3,
-      "api": "file:\/\/\/storage\/emulated\/0\/json.txt\/全部.py\/李根影院\/总统影院1.py",
-      "ext": "",
-      "proxy": "",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1
-    },
-
- {
-      "key": "全部.py\/李根影院\/总统2[py]",
-      "name": "总统2[py]",
-      "type": 3,
-      "api": "file:\/\/\/storage\/emulated\/0\/json.txt\/全部.py\/李根影院\/总统2.py",
-      "ext": "",
-      "proxy": "",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1
-    },
 
 
         
@@ -600,13 +565,13 @@
             "name": "STTV",
             "type": 0,
             "playerType": 1,
-            "url": "https://sttottv.ccwu.cc/ZB.TXT"
+            "url": "https://sttvlist.de5.net/ZB.TXT"
         },
       {
             "name": "STTV(备用)",
             "type": 0,
             "playerType": 1,
-            "url": "https://sttv-c3j.pages.dev/ZBBY.txt"
+            "url": "https://sttviptv.de5.net/ZBBY.txt"
         },
       {
             "name": "STTV(接口管理）",
