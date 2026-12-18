@@ -9,6 +9,8 @@
 五星体育,http://47.99.202.156:8020/daili/wxtyhd.m3u8?v=1111vvw&line=2
 五星体育,http://47.99.202.156:8020/daili/wxtyhd.m3u8?v=1111vvw&line=0
 东方影视,http://bobohome.ignorelist.com:20247/migu?id=617290047
+东方影视,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=shdsjhd
+东方影视,http://38.75.136.137:98/gslb/dsdqpub/shdsjhd.m3u8?auth=testpub
 东方影视,http://47.99.202.156:8020/daili/shdsjhd.m3u8?v=1111vvw&line=2
 东方影视,http://47.99.202.156:8020/daili/shdsjhd.m3u8?v=1111vvw&line=0
 东方影视,http://47.99.202.156:8020/daili/shdsjhd.m3u8?v=1111vvw&line=1
@@ -22,7 +24,7 @@
 北京体育,http://173.208.150.154:82/live/btv6.m3u8?jsbt=1795318793&jsbk=876f2694a054e848daf321aed2381348&from=jsbv2a&app=com.jiaoxiang.fangnale&version=2.3.4&ev=20250113
 北京体育,http://106.120.39.53:4022/rtp/239.3.1.243:8000
 北京体育,http://1.203.174.137:8180/rtp/239.3.1.243:8000
-广东体育,http://14.154.194.175:8188/udp/239.77.0.112:5146
+广东体育,
 广东体育,http://www.yahao.host:4022/udp/239.77.0.112:5146
 广东体育,http://net.manyee.net:18888/rtp/239.77.0.112:5146
 广东体育,http://r.jdshipin.com/LiYdg
