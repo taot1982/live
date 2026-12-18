@@ -3,9 +3,11 @@
 上海新闻综合,http://8.138.7.223/tv/5gtv.php?id=36
 上海新闻综合,http://180.165.58.191:4022/udp/233.18.204.57:5140
 上海新闻综合,http://180.165.56.206:4022/udp/233.18.204.57:5140
-五星体育,http://47.99.202.156:8019/daili/wxtyhd.m3u8?v=1111vvw&line=1
-五星体育,http://47.99.202.156:8019/daili/wxtyhd.m3u8?v=1111vvw&line=2
-五星体育,http://47.99.202.156:8019/daili/wxtyhd.m3u8?v=1111vvw&line=0
+五星体育,http://180.165.56.206:4022/udp/233.18.204.58:5140
+五星体育,http://180.165.58.191:4022/udp/233.18.204.58:5140
+五星体育,http://47.99.202.156:8020/daili/wxtyhd.m3u8?v=1111vvw&line=1
+五星体育,http://47.99.202.156:8020/daili/wxtyhd.m3u8?v=1111vvw&line=2
+五星体育,http://47.99.202.156:8020/daili/wxtyhd.m3u8?v=1111vvw&line=0
 东方影视,http://bobohome.ignorelist.com:20247/migu?id=617290047
 东方影视,http://47.99.202.156:8019/daili/shdsjhd.m3u8?v=1111vvw&line=2
 东方影视,http://47.99.202.156:8019/daili/shdsjhd.m3u8?v=1111vvw&line=0
