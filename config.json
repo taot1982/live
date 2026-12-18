@@ -1,17 +1,23 @@
 {
-  "spider": "这里照抄能用配置的顶层 spider，没有就删掉这行",
   "sites": [
     {
-      "key": "tengyun",
-      "name": "腾云驾雾[官]",
+      "key": "tengyun_mainline",
+      "name": "腾云驾雾-主线1",
       "type": 3,
-      "api": "这里照抄能用 drpy 站点的 api",
-      "ext": "https://gh.dpik.top/https://raw.githubusercontent.com/taot1982/live/refs/heads/main/mainline.js",
+      "api": "drpy2",
+      "ext": "https://cdn.jsdelivr.net/gh/taot1982/live@main/mainline.js",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 1
+      "filterable": 1,
+      "changeable": 1,
+      "timeout": 60
     }
   ],
   "parses": [],
-  "lives": []
+  "lives": [],
+  "_meta": {
+    "updated": "2026-12-18T17:19:05.838081Z",
+    "source": "http://43.249.195.224:8866/asdasd/lib/%E4%B8%BB%E7%BA%BF1.js",
+    "note": "auto generated; test in your TVBox variant"
+  }
 }
