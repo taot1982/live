@@ -1,0 +1,170 @@
+name: sync-mainline
+
+on:
+  schedule:
+    # UTC 时间，每 6 小时一次（北京时间约 0/6/12/18 点）
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch, decode and build TVBox config
+        env:
+          SOURCE_URL: "http://43.249.195.224:8866/asdasd/lib/%E4%B8%BB%E7%BA%BF1.js"
+          SITE_NAME: "腾云驾雾-主线1"
+          SITE_KEY: "tengyun_mainline"
+          # 先填你的仓库信息，后面拼成 jsDelivr；也可以直接写死 JS_BASE_URL
+          GH_OWNER: ${{ github.repository_owner }}
+          GH_REPO: ${{ github.event.repository.name }}
+          BRANCH: main
+          JS_FILE: mainline.js
+          CONFIG_FILE: config.json
+          # drpy 引擎地址：优先内置简写；若你的壳不支持，改成可访问的 drpy2.min.js
+          DRPY_API: "drpy2"
+        run: |
+          python3 << 'PY'
+          import os, sys, json, base64, gzip, zlib, urllib.request, datetime
+
+          source_url = os.environ["SOURCE_URL"]
+          site_name = os.environ["SITE_NAME"]
+          site_key = os.environ["SITE_KEY"]
+          js_file = os.environ["JS_FILE"]
+          config_file = os.environ["CONFIG_FILE"]
+          drpy_api = os.environ["DRPY_API"]
+
+          # 允许手动覆盖 JS_BASE_URL
+          js_base_url = os.environ.get("JS_BASE_URL", "").strip()
+          if not js_base_url:
+              owner = os.environ["GH_OWNER"]
+              repo = os.environ["GH_REPO"]
+              branch = os.environ["BRANCH"]
+              js_base_url = f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}"
+
+          js_url = js_base_url.rstrip("/") + "/" + js_file
+
+          req = urllib.request.Request(
+              source_url,
+              headers={
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.91 Mobile Safari/537.36",
+                  "Referer": "http://43.249.195.224:8866/",
+                  "Accept-Encoding": "identity",
+              },
+          )
+
+          try:
+              with urllib.request.urlopen(req, timeout=40) as resp:
+                  raw_bytes = resp.read()
+          except Exception as e:
+              print("拉取失败：", e)
+              sys.exit(1)
+
+          text = raw_bytes.decode("utf-8", errors="replace").strip()
+          decoded = None
+
+          # 情况 1：整段是 base64(gzip)
+          try:
+              buf = base64.b64decode(text, validate=False)
+              try:
+                  decoded = gzip.decompress(buf)
+              except Exception:
+                  decoded = zlib.decompress(buf)
+          except Exception:
+              decoded = None
+
+          # 情况 2：已经是明文 JS
+          if decoded is None:
+              head = text.lstrip()[:200]
+              if "var rule" in text or "globalThis" in text or "function" in text:
+                  decoded = raw_bytes
+              else:
+                  print("无法识别返回内容，前 300 字：")
+                  print(text[:300])
+                  sys.exit(2)
+
+          js_text = decoded.decode("utf-8", errors="replace")
+
+          # 简单有效性检查
+          if len(js_text.strip()) < 20:
+              print("解压后内容过短，判定异常")
+              print(js_text[:300])
+              sys.exit(3)
+
+          with open(js_file, "w", encoding="utf-8") as f:
+              f.write(js_text)
+
+          low = js_text.lower()
+          is_drpy = ("var rule" in low) or ("homeurl" in low and "class" in low)
+
+          if is_drpy:
+              site = {
+                  "key": site_key,
+                  "name": site_name,
+                  "type": 3,
+                  "api": drpy_api,
+                  "ext": js_url,
+                  "searchable": 1,
+                  "quickSearch": 1,
+                  "filterable": 1,
+                  "changeable": 1,
+                  "timeout": 60,
+              }
+          else:
+              # 你现在这份是 globalThis 自定义脚本的情况
+              # 不同改版壳字段不一样：先尝试 js；部分壳需要 spider 或内置引擎
+              site = {
+                  "key": site_key,
+                  "name": site_name,
+                  "type": 3,
+                  "js": js_url,
+                  "api": drpy_api,
+                  "ext": js_url,
+                  "searchable": 1,
+                  "quickSearch": 1,
+                  "filterable": 1,
+                  "changeable": 1,
+                  "timeout": 60,
+              }
+
+          config = {
+              "sites": [site],
+              "parses": [],
+              "lives": [],
+              "_meta": {
+                  "updated": datetime.datetime.utcnow().isoformat() + "Z",
+                  "source": source_url,
+                  "note": "auto generated; test in your TVBox variant"
+              },
+          }
+
+          with open(config_file, "w", encoding="utf-8") as f:
+              json.dump(config, f, ensure_ascii=False, indent=2)
+
+          print("生成：", js_file, config_file)
+          print("JS_URL =", js_url)
+          print("模式 =", "drpy" if is_drpy else "custom-js")
+          PY
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mainline.js config.json
+          if git diff --cached --quiet; then
+            echo "没有变化"
+          else
+            git commit -m "auto sync mainline $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          fi
