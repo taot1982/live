@@ -1,11 +1,12 @@
 {
+  "spider": "这里照抄能用配置的顶层 spider，没有就删掉这行",
   "sites": [
     {
       "key": "tengyun",
       "name": "腾云驾雾[官]",
       "type": 3,
-      "api": "已验证可用的 drpy 引擎完整 URL",
-      "ext": "https://cdn.jsdelivr.net/gh/taot1982/live@main/mainline.js",
+      "api": "这里照抄能用 drpy 站点的 api",
+      "ext": "https://gh.dpik.top/https://raw.githubusercontent.com/taot1982/live/refs/heads/main/mainline.js",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
